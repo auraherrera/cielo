@@ -9,6 +9,7 @@ import urllib.request
 from pathlib import Path
 
 from . import config
+from .console import colorize, label
 from .journal import latest_run, load, new_journal, save
 from .rollback import rollback
 from .runner import execute
@@ -16,11 +17,11 @@ from .system import app_present, cask_present, formula_present, known_app_paths
 from .verification import verify
 
 def plan() -> int:
-    print("Setup plan (no changes):")
+    print(colorize("Setup plan (no changes):", "bold"))
     for name in config.FORMULAE:
-        print(f"  Homebrew formula: {name}")
+        print(f"  {label('INSTALL')} Homebrew formula: {name}")
     for name in config.CASKS:
-        print(f"  Homebrew cask: {name}")
+        print(f"  {label('INSTALL')} Homebrew cask: {name}")
     print("  Install AWS CLI v2 via Homebrew and verify version 2")
     print("  Install AWS CDK v2 with npm (requires Node.js LTS 22+)")
     print("  Install Oh My Zsh and configure Antigen")
@@ -32,32 +33,33 @@ def plan() -> int:
 
 def _report_homebrew_inventory(has_brew: bool) -> None:
     if not has_brew:
-        print("Homebrew bootstrap is required before package installation.")
+        print(f"{label('ACTION')} Homebrew bootstrap is required before package installation.")
     for name in config.FORMULAE:
-        print(f"  {'PRESENT' if has_brew and formula_present(name) else 'INSTALL'} Homebrew formula {name}")
+        state = "PRESENT" if has_brew and formula_present(name) else "INSTALL"
+        print(f"  {label(state)} Homebrew formula {name}")
     for name in config.CASKS:
         _report_cask(name, has_brew)
 
 
 def _report_cask(name: str, has_brew: bool) -> None:
     if has_brew and cask_present(name):
-        print(f"  PRESENT Homebrew cask {name}")
+        print(f"  {label('PRESENT')} Homebrew cask {name}")
     elif any(path.exists() for path in known_app_paths(name)):
-        print(f"  PRESERVE existing {name} app; not Homebrew-managed")
+        print(f"  {label('PRESERVE')} existing {name} app; not Homebrew-managed")
     else:
-        print(f"  INSTALL Homebrew cask {name}")
+        print(f"  {label('INSTALL')} Homebrew cask {name}")
 
 
 def _report_user_configuration() -> None:
     omz = Path.home() / ".oh-my-zsh"
     managed = Path.home() / ".config" / "cielo" / "zshrc"
     rc = Path.home() / ".zshrc"
-    print(f"  {'PRESENT' if (omz / 'oh-my-zsh.sh').is_file() else 'INSTALL'} Oh My Zsh")
-    print(f"  {'PRESENT' if managed.exists() else 'CREATE'} managed Antigen config at {managed}")
-    print(f"  {'EXISTS; append backed-up loader' if rc.exists() else 'CREATE'} ~/.zshrc")
-    print(f"  {'READY' if app_present() and shutil.which('podman') else 'CHECK'} Podman Desktop and CLI onboarding")
-    print(f"  {'PRESENT' if shutil.which('aws') else 'INSTALL'} AWS CLI (verify v2)")
-    print(f"  {'PRESENT' if shutil.which('cdk') else 'INSTALL'} AWS CDK v2 in ~/.local (requires Node LTS)")
+    print(f"  {label('PRESENT' if (omz / 'oh-my-zsh.sh').is_file() else 'INSTALL')} Oh My Zsh")
+    print(f"  {label('PRESENT' if managed.exists() else 'CREATE')} managed Antigen config at {managed}")
+    print(f"  {label('PRESENT' if rc.exists() else 'CREATE')} ~/.zshrc loader")
+    print(f"  {label('READY' if app_present() and shutil.which('podman') else 'CHECK')} Podman Desktop and CLI onboarding")
+    print(f"  {label('PRESENT' if shutil.which('aws') else 'INSTALL')} AWS CLI (verify v2)")
+    print(f"  {label('PRESENT' if shutil.which('cdk') else 'INSTALL')} AWS CDK v2 in ~/.local (requires Node LTS)")
     print("  AFTER onboarding: create local kind cluster 'cielo' with the Podman provider")
 
 
@@ -93,17 +95,17 @@ def bootstrap() -> int:
         with urllib.request.urlopen("https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh", timeout=60) as response:
             installer = response.read().decode("utf-8")
     except Exception as exc:
-        print(f"Could not download the Homebrew installer: {exc}", file=sys.stderr)
+        print(colorize(f"ERROR: Could not download the Homebrew installer: {exc}", "red", sys.stderr), file=sys.stderr)
         return 1
     env = dict(os.environ, NONINTERACTIVE="1")
     result = subprocess.run(["/bin/bash"], input=installer, text=True, env=env)
     if result.returncode:
-        print("Homebrew installation failed; fix the reported issue, then rerun bootstrap", file=sys.stderr)
+        print(colorize("ERROR: Homebrew installation failed; fix the reported issue, then rerun bootstrap", "red", sys.stderr), file=sys.stderr)
         return result.returncode
     candidate = "/opt/homebrew/bin" if Path("/opt/homebrew/bin/brew").is_file() else "/usr/local/bin"
     os.environ["PATH"] = candidate + os.pathsep + os.environ.get("PATH", "")
     if not shutil.which("brew"):
-        print("Homebrew installer completed but brew was not found on the expected paths", file=sys.stderr)
+        print(colorize("ERROR: Homebrew installer completed but brew was not found on the expected paths", "red", sys.stderr), file=sys.stderr)
         return 1
     print("Homebrew is ready. Next run: uv run cielo preflight")
     return 0
@@ -129,12 +131,12 @@ def main() -> int:
     if args.command == "apply":
         journal = new_journal()
         save(journal)
-        print(f"Starting setup run {journal['run_id']}")
+        print(f"{label('ACTION')} Starting setup run {journal['run_id']}")
         return execute(journal)
     if args.command == "resume":
         run_id = args.run_id or latest_run()
         journal = load(run_id)
-        print(f"Resuming setup run {run_id}")
+        print(f"{label('ACTION')} Resuming setup run {run_id}")
         return execute(journal)
     run_id = args.run_id or latest_run()
     return rollback(load(run_id), dry_run=args.dry_run)
