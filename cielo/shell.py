@@ -112,7 +112,7 @@ def ensure_shell_config(journal: dict[str, Any]) -> None:
     node_prefix = command([brew(), "--prefix", "node@24"], check=False).stdout.strip()
     node_path = f'{node_prefix}/bin:' if node_prefix else ""
     config = f'''# Managed by cielo. Edit the project source, not this generated file.
-export PATH="{node_path}/opt/podman/bin:$HOME/.local/bin:$PATH"
+export PATH="{node_path}/opt/podman/bin:$HOME/.local/bin:{prefix}/bin:{prefix}/sbin:$PATH"
 source "{prefix}/share/antigen/antigen.zsh"
 antigen use oh-my-zsh
 antigen bundle git
