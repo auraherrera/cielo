@@ -87,6 +87,11 @@ def known_app_paths(name: str) -> list[Path]:
 
 def verify_brew_item(kind: str, name: str) -> None:
     if kind == "cask":
+        if name == "font-roboto-mono-for-powerline":
+            font = Path.home() / "Library" / "Fonts" / "Roboto Mono Light for Powerline.ttf"
+            if not font.is_file():
+                raise RuntimeError("Roboto Mono Powerline font cask is installed but its Light font file was not found")
+            return
         if not any(path.exists() for path in known_app_paths(name)):
             raise RuntimeError(f"Homebrew cask {name} is installed but its app bundle was not found")
         return
