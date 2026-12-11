@@ -20,3 +20,22 @@ dist/
 
 # macOS
 .DS_Store
+
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+.aws/
+.ssh/
+*.pem
+*.p12
+*.pfx
+*.key
+
+# Local Cielo journals, logs, backups, and temporary files
+.cielo/
+cielo-state/
+journal.json
+run.log
+*.bak
+*.tmp
