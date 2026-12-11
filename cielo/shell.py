@@ -106,13 +106,17 @@ def ensure_shell_config(journal: dict[str, Any]) -> None:
     node_prefix = command([brew(), "--prefix", "node@24"], check=False).stdout.strip()
     node_path = f'{node_prefix}/bin:' if node_prefix else ""
     config = f'''# Managed by cielo. Edit the project source, not this generated file.
-export ZSH="$HOME/.oh-my-zsh"
 export PATH="{node_path}$HOME/.local/bin:$PATH"
-source "$ZSH/oh-my-zsh.sh"
 source "{prefix}/share/antigen/antigen.zsh"
+antigen use oh-my-zsh
 antigen bundle git
-antigen bundle aws
-antigen bundle kubectl
+antigen bundle pip
+antigen bundle command-not-found
+antigen bundle tmux
+antigen bundle chrissicool/zsh-256color
+antigen bundle agkozak/zsh-z
+antigen bundle zsh-users/zsh-syntax-highlighting
+antigen theme af-magic
 antigen apply
 '''
     rc = Path.home() / ".zshrc"
