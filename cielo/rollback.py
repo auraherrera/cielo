@@ -25,11 +25,12 @@ def rollback(journal: dict[str, Any], dry_run: bool = False) -> int:
             actions.append((key, ["REMOVE", str(Path.home() / ".oh-my-zsh")]))
         elif key == "kind-cluster:cielo" and rec.get("created_by_run"):
             actions.append((key, ["kind", "delete", "cluster", "--name", "cielo"]))
-        elif key in {"managed-zshrc", "zshrc-loader", "iterm2-dynamic-profiles"} and rec.get("changed_by_run"):
+        elif key in {"managed-zshrc", "zshrc-loader", "iterm2-dynamic-profiles", "catppuccin-zsh-highlighting"} and rec.get("changed_by_run"):
             targets = {
                 "managed-zshrc": Path.home() / ".config/cielo/zshrc",
                 "zshrc-loader": Path.home() / ".zshrc",
                 "iterm2-dynamic-profiles": Path.home() / "Library" / "Application Support" / "iTerm2" / "DynamicProfiles" / "cielo.json",
+                "catppuccin-zsh-highlighting": Path.home() / ".config" / "cielo" / "catppuccin_mocha-zsh-syntax-highlighting.zsh",
             }
             actions.append((key, ["RESTORE", str(targets[key])]))
 
