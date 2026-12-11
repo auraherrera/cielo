@@ -37,6 +37,8 @@ uv run --locked cielo rollback RUN_ID
 
 The iTerm2 profiles are stored in `config/iterm2/dynamic_profiles.json` and installed under `~/Library/Application Support/iTerm2/DynamicProfiles/`. iTerm2 loads Dynamic Profiles while it is running; select **Cielo Default** or **Cielo Floating** from its profile menu. The profiles leave working directory unset so iTerm2 uses the current Mac user's home directory. The floating window keeps its exported hotkey. Edit the project JSON to change the profiles; setup backs up an existing Cielo-owned copy, and rollback restores that backup. The Roboto Mono Powerline font used by the profiles is installed as a Homebrew cask.
 
+Cielo uses the Catppuccin Mocha style for `zsh-syntax-highlighting`. It stores the upstream style file in `config/zsh/`, installs a managed copy under `~/.config/cielo/`, and sources it before Antigen activates the highlighting plugin. See the [upstream Catppuccin instructions](https://github.com/catppuccin/zsh-syntax-highlighting#usage); the vendored style is covered by its included MIT license.
+
 For Cielo's Python development dependency, run `uv sync --locked --group dev`; then run checks with `uv run --locked --group dev pytest`.
 
 Read [manual steps](docs/manual-steps.md) before signing into GitHub or AWS.
