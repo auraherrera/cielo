@@ -39,6 +39,8 @@ The iTerm2 profiles are stored in `config/iterm2/dynamic_profiles.json` and inst
 
 Cielo uses the Catppuccin Mocha style for `zsh-syntax-highlighting`. It stores the upstream style file in `config/zsh/`, installs a managed copy under `~/.config/cielo/`, and sources it before Antigen activates the highlighting plugin. See the [upstream Catppuccin instructions](https://github.com/catppuccin/zsh-syntax-highlighting#usage); the vendored style is covered by its included MIT license.
 
+The VS Code setup is a versioned profile at `config/vscode/cielo.code-profile`. It installs the Catppuccin VS Code theme and icon extensions and selects their Mocha variants, with recommended semantic highlighting and terminal contrast settings. Import it from VS Code's Profiles editor to keep these preferences separate from existing settings; see [manual steps](docs/manual-steps.md#catppuccin-for-vs-code).
+
 For Cielo's Python development dependency, run `uv sync --locked --group dev`; then run checks with `uv run --locked --group dev pytest`.
 
 Read [manual steps](docs/manual-steps.md) before signing into GitHub or AWS.
