@@ -29,12 +29,14 @@ def brew() -> str:
 
 
 def refresh_path() -> None:
-    result = command([brew(), "--prefix", "node@24"], check=False)
-    prefix = result.stdout.strip()
+    prefix = ""
+    if formula_present("node@24"):
+        result = command([brew(), "--prefix", "node@24"], check=False)
+        prefix = result.stdout.strip()
     additions = [str(Path.home() / ".local" / "bin")]
     if Path("/opt/podman/bin/podman").is_file():
         additions.insert(0, "/opt/podman/bin")
-    if result.returncode == 0 and prefix:
+    if prefix:
         additions.insert(0, str(Path(prefix) / "bin"))
     os.environ["PATH"] = os.pathsep.join(additions + [os.environ.get("PATH", "")])
 
