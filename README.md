@@ -1,3 +1,5 @@
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=auraherrera_cielo&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=auraherrera_cielo)
+
 # Cielo
 
 Cielo is a repeatable setup project for a new personal Mac with work development tools. The first supported target is Apple Silicon macOS after Apple ID sign-in, with administrator access.
