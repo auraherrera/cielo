@@ -7,8 +7,10 @@ brew "kubernetes-cli"
 brew "podman"
 brew "node@24"
 cask "iterm2"
+cask "pycharm"
 cask "podman-desktop"
 cask "spotify"
+cask "visual-studio-code"
 
 # Homebrew's awscli formula currently tracks AWS CLI v2. Verify major version 2.
 # AWS CDK v2 uses npm and requires supported Node.js LTS (22.x or later).
