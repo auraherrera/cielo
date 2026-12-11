@@ -11,21 +11,28 @@ Cielo is a repeatable setup project for a new personal Mac with work development
 
 `tiquicia` is a reference for preferences only. Cielo does not run its installer or copy its old configuration bundle. The [specification](docs/specification.md) records reference candidates separately from confirmed choices.
 
-## Run Cielo
+## Python environment
+
+Cielo's runner uses Python and the project environment is declared in `pyproject.toml`; use [uv](https://docs.astral.sh/uv/) to select Python and manage Python dependencies. Native macOS applications and command line tools remain in the Homebrew manifest, and AWS CDK remains an npm package because it is a Node.js CLI.
+
+On a fresh Mac, install uv using Astral's official installer, then run Cielo through uv:
 
 ```sh
-./setup.sh plan
-./setup.sh preflight
-./setup.sh bootstrap
-./setup.sh apply
-./setup.sh resume
-./setup.sh verify
-./setup.sh rollback RUN_ID
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv run --python 3.11 python cielo.py plan
+uv run --python 3.11 python cielo.py bootstrap
+uv run --python 3.11 python cielo.py preflight
+uv run --python 3.11 python cielo.py apply
+uv run --python 3.11 python cielo.py resume
+uv run --python 3.11 python cielo.py verify
+uv run --python 3.11 python cielo.py rollback RUN_ID
 ```
 
-`preflight` is read-only. `apply` records a durable run journal and stops at interactive macOS steps. `resume` rechecks machine state before continuing. `rollback` previews its actions and reverses only changes attributed to that run; it keeps Homebrew dependencies and Podman VM data.
+`bootstrap` checks for Apple Command Line Tools and Homebrew. macOS requires you to finish the interactive Command Line Tools installer before continuing. `preflight` is read-only. `apply` records a durable run journal and stops at interactive macOS steps. `resume` rechecks machine state before continuing. `rollback` previews its actions and reverses only changes attributed to that run; it keeps Homebrew dependencies and Podman VM data.
 
-For the clean-Mac flow, Apple Command Line Tools and Homebrew are bootstrapped first. Podman Desktop setup remains an interactive checkpoint. Read [manual steps](docs/manual-steps.md) before signing into GitHub or AWS.
+For Cielo's Python development dependency, run `uv sync --group dev`; then run checks with `uv run --group dev pytest`.
+
+Read [manual steps](docs/manual-steps.md) before signing into GitHub or AWS.
 
 ## Current status
 

@@ -7,8 +7,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 
-SETUP_PATH = Path(__file__).resolve().parents[1] / "scripts" / "setup.py"
-SPEC = importlib.util.spec_from_file_location("macbook_setup", SETUP_PATH)
+SETUP_PATH = Path(__file__).resolve().parents[1] / "cielo.py"
+SPEC = importlib.util.spec_from_file_location("cielo_setup", SETUP_PATH)
 setup = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(setup)
 

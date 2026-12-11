@@ -116,14 +116,14 @@ Mark each item `required`, `optional`, `work-only`, or `deferred`. Confirm the c
 - Automatically copying personal files or making destructive disk/account changes.
 - Assuming one Mac model, one architecture, or one macOS release until the baseline is confirmed.
 
-### Candidate project structure (implementation TBD)
+### Project structure
 - `README`: purpose, prerequisites, first-run steps, recovery and update instructions.
 - `docs/inventory`: categorized setup inventory and decisions.
 - `docs/manual-steps`: sign-ins, licenses, privacy prompts, and steps that require human action.
-- `bootstrap`: the smallest clean-machine entry point, with explicit prerequisite handling.
+- `cielo.py`: the Python CLI for bootstrap, preflight, apply, resume, verification, and rollback.
 - `config`: package/app manifests and non-secret preferences.
 - `scripts`: focused, idempotent setup and verification actions.
-- `tests` or validation checks: syntax, manifest validity, and safe dry-run behavior (exact scope TBD).
+- `tests`: runner behavior and failure-recovery coverage, run in the uv-managed development environment.
 
 ## Automated run behavior: verify, resume, and roll back
 
@@ -153,7 +153,10 @@ These are requirements for the **installer's behavior while it is running**, not
 ### Development-time testing of those behaviors
 Test the runner on disposable macOS environments by injecting failures after representative mutations, killing the process mid-task, rebooting mid-run, resuming, running twice, and invoking rollback. Verify that it neither repeats non-idempotent actions nor removes state that existed before the run. Test dry-run output and all automatic compensation paths. This validates the automated process itself, beyond linting the scripts.
 
-## Tooling options to evaluate
+## Tooling decision
+
+Use `uv` for the Python runtime and project dependencies. It does not install native macOS applications, AWS CLI, Kubernetes binaries, Podman Desktop, or the Node-based AWS CDK CLI; those stay with Homebrew or npm.
+
 
 | Option | Useful for | Fit and caveats for this project |
 | --- | --- | --- |
@@ -163,7 +166,7 @@ Test the runner on disposable macOS environments by injecting failures after rep
 | nix-darwin | Declarative package and selected macOS configuration | Offers a more declarative model and generations, but introduces Nix and its own learning/maintenance requirements. Evaluate only if reproducibility and rollback across system generations are worth that complexity. |
 | Focused shell bootstrap | First-run prerequisites and small glue tasks | Can be the smallest entry point, but needs careful error handling, checks, logging, backups, and idempotence. Avoid growing it into a large hard-to-test installer. |
 
-**Implementation direction for v1:** use a minimal shell bootstrap for Apple Command Line Tools and Homebrew, then a small local setup runner with a persistent journal, Homebrew-managed CLI apps, managed shell configuration, and explicit manual checkpoints for Podman Desktop onboarding and cloud/GitHub authentication. Keep the package list install-only; do not use cleanup to remove unrelated apps. Ansible remains an option, but would need an extra wrapper for durable journal/resume and compensation, so it is not the simplest fit for this single personal Mac. Test that wrapper's preview, interruption, resume, verification, and rollback behavior before applying changes to the target. For Podman Desktop, follow its recommended macOS `.dmg` installation path; its onboarding may need the user's password and creates a Podman machine. Podman Desktop's built-in Kind extension or the `kind` CLI can create a local cluster, but setup must verify the Podman provider and avoid deleting user workload data during rollback.
+**Implementation direction for v1:** use a Python runner invoked through uv, with Python runtime and development dependencies declared in `pyproject.toml`. Its `bootstrap` subcommand checks/installs Apple Command Line Tools and Homebrew. Homebrew remains the manager for native Mac applications and command line tools, while npm installs the AWS CDK Node.js CLI. The runner maintains a persistent journal, managed shell configuration, and explicit manual checkpoints for Podman Desktop onboarding and cloud/GitHub authentication. Keep the package list install-only; do not use cleanup to remove unrelated apps. Ansible remains an option, but would need an extra wrapper for durable journal/resume and compensation, so it is not the selected fit for this single personal Mac. Test the Python runner's preview, interruption, resume, verification, and rollback behavior before applying changes to the target. For Podman Desktop, follow its recommended macOS `.dmg` installation path; its onboarding may need the user's password and creates a Podman machine. Podman Desktop's built-in Kind extension or the `kind` CLI can create a local cluster, but setup must verify the Podman provider and avoid deleting user workload data during rollback.
 
 References: [Podman Desktop macOS installation](https://podman-desktop.io/docs/installation/macos-install), [Podman machine](https://podman-desktop.io/docs/podman/creating-a-podman-machine), [Podman Desktop Kind extension](https://podman-desktop.io/docs/kind/installing-extension), [kind rootless Podman support](https://kind.sigs.k8s.io/docs/user/rootless/), [kubectl macOS installation](https://kubernetes.io/docs/tasks/tools/install-kubectl-macos/), [AWS CLI installation](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [AWS CDK CLI installation](https://docs.aws.amazon.com/cdk/v2/guide/getting-started.html), [AWS CDK Node.js support](https://docs.aws.amazon.com/cdk/v2/guide/node-versions.html), [AWS SSO configuration](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html), [GitHub CLI macOS installation](https://github.com/cli/cli/blob/trunk/docs/install_macos.md), [Antigen Homebrew formula](https://formulae.brew.sh/formula/antigen), [Ansible check and diff mode](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_checkmode.html), [Ansible playbook validation options](https://docs.ansible.com/projects/ansible/latest/user_guide/playbooks_intro.html), [Ansible Homebrew formula module](https://docs.ansible.com/projects/ansible/latest/collections/community/general/homebrew_module.html), [Ansible Homebrew cask module](https://docs.ansible.com/projects/ansible/latest/collections/community/general/homebrew_cask_module.html), [chezmoi command overview](https://www.chezmoi.io/user-guide/command-overview/), [nix-darwin](https://github.com/nix-darwin/nix-darwin).
 

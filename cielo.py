@@ -14,11 +14,12 @@ import sys
 import stat
 import time
 import uuid
+import urllib.request
 from pathlib import Path
 from typing import Any
 
 
-PROJECT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parent
 _BREWFILE = (PROJECT / "config" / "Brewfile").read_text()
 FORMULAE = re.findall(r'^brew\s+"([^"]+)"', _BREWFILE, re.MULTILINE)
 CASKS = re.findall(r'^cask\s+"([^"]+)"', _BREWFILE, re.MULTILINE)
@@ -55,7 +56,7 @@ def command(args: list[str], check: bool = True, env: dict[str, str] | None = No
 def brew() -> str:
     value = shutil.which("brew")
     if not value:
-        raise RuntimeError("Homebrew is not available; run ./setup.sh bootstrap")
+        raise RuntimeError("Homebrew is not available; run uv run python cielo.py bootstrap")
     return value
 
 
@@ -398,12 +399,12 @@ def ensure_podman(journal: dict[str, Any]) -> bool:
     key = "podman-desktop-onboarding"
     if not app_present() or not shutil.which("podman"):
         set_status(journal, key, "needs_manual_action", url="https://podman-desktop.io/downloads/macos")
-        print("Install Podman Desktop from its official macOS installer, complete engine/machine onboarding, then run ./setup.sh resume")
+        print("Install Podman Desktop from its official macOS installer, complete engine/machine onboarding, then run uv run python cielo.py resume")
         return False
     machines = command(["podman", "machine", "list", "--format", "json"], check=False)
     if machines.returncode != 0:
         set_status(journal, key, "needs_manual_action", detail="Create a Podman machine in Podman Desktop, then resume")
-        print("Create a Podman machine in Podman Desktop, then run ./setup.sh resume")
+        print("Create a Podman machine in Podman Desktop, then run uv run python cielo.py resume")
         return False
     try:
         parsed = json.loads(machines.stdout or "[]")
@@ -411,7 +412,7 @@ def ensure_podman(journal: dict[str, Any]) -> bool:
         parsed = []
     if not parsed:
         set_status(journal, key, "needs_manual_action", detail="Create a Podman machine in Podman Desktop, then resume")
-        print("Create a Podman machine in Podman Desktop, then run ./setup.sh resume")
+        print("Create a Podman machine in Podman Desktop, then run uv run python cielo.py resume")
         return False
     if not any(item.get("Running") or item.get("running") for item in parsed):
         set_status(journal, "podman-machine-start", "running", started_by_run=True)
@@ -556,7 +557,7 @@ def execute(journal: dict[str, Any]) -> int:
         journal["failure"] = str(exc)
         save(journal)
         print(f"Setup run {journal['run_id']} failed: {exc}", file=sys.stderr)
-        print("Fix the cause, then rerun: ./setup.sh resume", file=sys.stderr)
+        print("Fix the cause, then rerun: uv run python cielo.py resume", file=sys.stderr)
         return 1
 
 
@@ -581,10 +582,11 @@ def preflight() -> int:
     print(f"Target: {os.uname().machine}, macOS {version}; Homebrew: {shutil.which('brew') or 'not on PATH'}")
     if not shutil.which("brew"):
         print("Homebrew bootstrap is required before package installation.")
+    has_brew = bool(shutil.which("brew"))
     for name in FORMULAE:
-        print(f"  {'PRESENT' if formula_present(name) else 'INSTALL'} Homebrew formula {name}")
+        print(f"  {'PRESENT' if has_brew and formula_present(name) else 'INSTALL'} Homebrew formula {name}")
     for name in CASKS:
-        if cask_present(name):
+        if has_brew and cask_present(name):
             print(f"  PRESENT Homebrew cask {name}")
         elif any(path.exists() for path in known_app_paths(name)):
             print(f"  PRESERVE existing {name} app; not Homebrew-managed")
@@ -720,10 +722,48 @@ def rollback(journal: dict[str, Any]) -> int:
     return 0
 
 
+
+def bootstrap() -> int:
+    """Install or prompt for the native prerequisites Cielo needs."""
+    try:
+        selected = subprocess.run(["xcode-select", "-p"], text=True, capture_output=True)
+    except FileNotFoundError:
+        selected = subprocess.CompletedProcess(["xcode-select", "-p"], 127, "", "xcode-select not found")
+    if selected.returncode:
+        print("Apple Command Line Tools are required. Starting Apple's interactive installer.")
+        subprocess.run(["xcode-select", "--install"], check=False)
+        print("Finish the installer, then rerun: uv run python cielo.py bootstrap")
+        return 2
+
+    if shutil.which("brew"):
+        print("Homebrew is already available")
+        return 0
+
+    print("Installing Homebrew from its official bootstrap script")
+    try:
+        with urllib.request.urlopen("https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh", timeout=60) as response:
+            installer = response.read().decode("utf-8")
+    except Exception as exc:
+        print(f"Could not download the Homebrew installer: {exc}", file=sys.stderr)
+        return 1
+    env = dict(os.environ, NONINTERACTIVE="1")
+    result = subprocess.run(["/bin/bash"], input=installer, text=True, env=env)
+    if result.returncode:
+        print("Homebrew installation failed; fix the reported issue, then rerun bootstrap", file=sys.stderr)
+        return result.returncode
+    candidate = "/opt/homebrew/bin" if Path("/opt/homebrew/bin/brew").is_file() else "/usr/local/bin"
+    os.environ["PATH"] = candidate + os.pathsep + os.environ.get("PATH", "")
+    if not shutil.which("brew"):
+        print("Homebrew installer completed but brew was not found on the expected paths", file=sys.stderr)
+        return 1
+    print("Homebrew is ready. Next run: uv run python cielo.py preflight")
+    return 0
+
+
 def main() -> int:
     global RUN_ID, DRY_RUN
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["plan", "preflight", "apply", "resume", "verify", "rollback"])
+    parser.add_argument("command", choices=["plan", "preflight", "bootstrap", "apply", "resume", "verify", "rollback"])
     parser.add_argument("run_id", nargs="?")
     parser.add_argument("--dry-run", action="store_true", help="show actions without applying them")
     args = parser.parse_args()
@@ -732,6 +772,8 @@ def main() -> int:
         return plan()
     if args.command == "preflight":
         return preflight()
+    if args.command == "bootstrap":
+        return bootstrap()
     if args.dry_run and args.command in {"apply", "resume"}:
         return plan()
     if args.command == "verify":
