@@ -23,18 +23,18 @@ On a fresh Mac, install uv using Astral's official installer, then run Cielo thr
 
 ```sh
 curl -LsSf https://astral.sh/uv/install.sh | sh
-uv run cielo plan
-uv run cielo bootstrap
-uv run cielo preflight
-uv run cielo apply
-uv run cielo resume
-uv run cielo verify
-uv run cielo rollback RUN_ID
+uv run --locked cielo plan
+uv run --locked cielo bootstrap
+uv run --locked cielo preflight
+uv run --locked cielo apply
+uv run --locked cielo resume
+uv run --locked cielo verify
+uv run --locked cielo rollback RUN_ID
 ```
 
-`bootstrap` checks for Apple Command Line Tools and Homebrew. macOS requires you to finish the interactive Command Line Tools installer before continuing. `preflight` is read-only. `apply` records a durable run journal and stops at interactive macOS steps. `resume` rechecks machine state before continuing. `rollback` previews its actions and reverses only changes attributed to that run; it keeps Homebrew dependencies and Podman VM data.
+`--locked` makes uv use the committed `uv.lock` and fail if it needs updating. `bootstrap` checks for Apple Command Line Tools and Homebrew. macOS requires you to finish the interactive Command Line Tools installer before continuing. `preflight` is read-only. `apply` records a durable run journal and stops at interactive macOS steps. `resume` rechecks machine state before continuing. `rollback` previews its actions and reverses only changes attributed to that run; it keeps Homebrew dependencies and Podman VM data.
 
-For Cielo's Python development dependency, run `uv sync --group dev`; then run checks with `uv run --group dev pytest`.
+For Cielo's Python development dependency, run `uv sync --locked --group dev`; then run checks with `uv run --locked --group dev pytest`.
 
 Read [manual steps](docs/manual-steps.md) before signing into GitHub or AWS.
 
