@@ -3,7 +3,7 @@ brew "antigen"
 brew "awscli"
 brew "gh"
 brew "kind"
-brew "kubectl"
+brew "kubernetes-cli"
 brew "node@24"
 cask "iterm2"
 
