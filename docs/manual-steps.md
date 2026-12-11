@@ -2,13 +2,13 @@
 
 ## Install uv first
 
-On a fresh Mac, use Astral's official installer to make `uv` available; Cielo uses uv to select its Python runtime and manage project dependencies. This is the one bootstrap prerequisite before `cielo.py` can run.
+On a fresh Mac, use Astral's official installer to make `uv` available; Cielo uses uv to select a compatible Python runtime and manage project dependencies (Python 3.11 or later). This is the one bootstrap prerequisite before `cielo.py` can run.
 
 ```sh
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-Then use `uv run --python 3.11 python cielo.py bootstrap` to check/install Apple Command Line Tools and Homebrew.
+Then use `uv run python cielo.py bootstrap` to check/install Apple Command Line Tools and Homebrew.
 
 
 ## Apple Command Line Tools

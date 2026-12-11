@@ -13,19 +13,19 @@ Cielo is a repeatable setup project for a new personal Mac with work development
 
 ## Python environment
 
-Cielo's runner uses Python and the project environment is declared in `pyproject.toml`; use [uv](https://docs.astral.sh/uv/) to select Python and manage Python dependencies. Native macOS applications and command line tools remain in the Homebrew manifest, and AWS CDK remains an npm package because it is a Node.js CLI.
+Cielo's runner uses Python and the project environment is declared in `pyproject.toml`; use [uv](https://docs.astral.sh/uv/) to select Python and manage Python dependencies. Python 3.11 is the minimum supported version, not a runtime pin; without `--python`, uv uses a compatible interpreter or downloads one when needed. Native macOS applications and command line tools remain in the Homebrew manifest, and AWS CDK remains an npm package because it is a Node.js CLI.
 
 On a fresh Mac, install uv using Astral's official installer, then run Cielo through uv:
 
 ```sh
 curl -LsSf https://astral.sh/uv/install.sh | sh
-uv run --python 3.11 python cielo.py plan
-uv run --python 3.11 python cielo.py bootstrap
-uv run --python 3.11 python cielo.py preflight
-uv run --python 3.11 python cielo.py apply
-uv run --python 3.11 python cielo.py resume
-uv run --python 3.11 python cielo.py verify
-uv run --python 3.11 python cielo.py rollback RUN_ID
+uv run python cielo.py plan
+uv run python cielo.py bootstrap
+uv run python cielo.py preflight
+uv run python cielo.py apply
+uv run python cielo.py resume
+uv run python cielo.py verify
+uv run python cielo.py rollback RUN_ID
 ```
 
 `bootstrap` checks for Apple Command Line Tools and Homebrew. macOS requires you to finish the interactive Command Line Tools installer before continuing. `preflight` is read-only. `apply` records a durable run journal and stops at interactive macOS steps. `resume` rechecks machine state before continuing. `rollback` previews its actions and reverses only changes attributed to that run; it keeps Homebrew dependencies and Podman VM data.
