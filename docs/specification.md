@@ -30,7 +30,9 @@ Profile: **personal + work tools**. First setup starts after Apple ID sign-in on
 
 | Item | Status | Notes / verification |
 | --- | --- | --- |
-| iTerm2 | Required | Install and verify app launch/version. Already present in the observed target baseline; preserve if present. |
+| iTerm2 | Required | Install and verify app launch; preserve an existing installation. |
+| PyCharm (free core feature set) | Required | Install the current unified PyCharm cask; JetBrains discontinued the separate Community Edition and provides its core features in unified PyCharm for free. |
+| Visual Studio Code | Required | Install the `visual-studio-code` Homebrew cask and preserve an existing app installation. |
 | Oh My Zsh | Required | Install after base Zsh is available; verify shell startup. |
 | Antigen | Required | User specifically named it; verify plugin manager initializes. |
 | GitHub CLI (`gh`) | Required | Install, verify `gh --version`; login remains interactive and must not be scripted with credentials. |
