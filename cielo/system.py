@@ -29,16 +29,20 @@ def brew() -> str:
 
 
 def refresh_path() -> None:
+    brew_prefix = command([brew(), "--prefix"], check=False).stdout.strip()
     prefix = ""
     if formula_present("node@24"):
         result = command([brew(), "--prefix", "node@24"], check=False)
         prefix = result.stdout.strip()
     additions = [str(Path.home() / ".local" / "bin")]
+    if brew_prefix:
+        additions[0:0] = [str(Path(brew_prefix) / "bin"), str(Path(brew_prefix) / "sbin")]
     if Path("/opt/podman/bin/podman").is_file():
         additions.insert(0, "/opt/podman/bin")
     if prefix:
         additions.insert(0, str(Path(prefix) / "bin"))
-    os.environ["PATH"] = os.pathsep.join(additions + [os.environ.get("PATH", "")])
+    current = os.environ.get("PATH", "").split(os.pathsep)
+    os.environ["PATH"] = os.pathsep.join(dict.fromkeys(additions + current))
 
 
 def formula_present(name: str) -> bool:
@@ -111,7 +115,7 @@ def verify_brew_item(kind: str, name: str) -> None:
     executable = {"awscli": "aws", "gh": "gh", "kind": "kind", "kubectl": "kubectl", "kubernetes-cli": "kubectl", "podman": "podman", "tmux": "tmux"}.get(name)
     if not executable or not shutil.which(executable):
         raise RuntimeError(f"Homebrew formula {name} did not provide its expected executable")
-    args = ["--version"] if executable in {"aws", "gh", "podman", "tmux"} else (["version", "--client"] if executable == "kubectl" else ["version"])
+    args = ["-V"] if executable == "tmux" else (["--version"] if executable in {"aws", "gh", "podman"} else (["version", "--client"] if executable == "kubectl" else ["version"]))
     result = command([shutil.which(executable), *args], check=False)
     output = result.stdout + result.stderr
     if result.returncode:
