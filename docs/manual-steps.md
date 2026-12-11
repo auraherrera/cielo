@@ -1,5 +1,9 @@
 # Interactive setup steps
 
+## iTerm2 profiles
+
+Cielo installs the versioned profiles from `config/iterm2/dynamic_profiles.json` into iTerm2's Dynamic Profiles directory. iTerm2 loads those profiles while it is running; choose **Cielo Default** or **Cielo Floating** from the profile menu. Their working-directory setting is omitted so iTerm2 uses its standard home-directory default on each Mac. The floating profile retains its configured hotkey. The selected Roboto Mono Powerline font is installed through Homebrew. To change profile settings, edit the JSON in Cielo and rerun/resume setup; Cielo backs up an existing managed copy and rollback restores it.
+
 ## Install uv first
 
 On a fresh Mac, use Astral's official installer to make `uv` available; Cielo uses uv to select a compatible Python runtime and manage project dependencies (Python 3.11 or later). This is the one bootstrap prerequisite before the Cielo CLI can run.
