@@ -10,7 +10,10 @@ from . import config
 from .journal import digest, run_dir, set_status, step_record
 from .system import brew, command
 
-def write_managed_file(journal: dict[str, Any], key: str, target: Path, content: str) -> None:
+def write_managed_file(
+    journal: dict[str, Any], key: str, target: Path, content: str,
+    ownership_marker: bytes = b"# Managed by cielo.",
+) -> None:
     wanted = content.encode()
     rec = step_record(journal, key)
     existing = target.read_bytes() if target.exists() else None
@@ -29,7 +32,7 @@ def write_managed_file(journal: dict[str, Any], key: str, target: Path, content:
     elif state == "succeeded":
         if existing_hash != rec.get("after_hash"):
             raise RuntimeError(f"Managed file changed since setup; review before updating: {target}")
-    elif existing is not None and not existing.startswith(b"# Managed by cielo."):
+    elif existing is not None and ownership_marker not in existing:
         raise RuntimeError(f"Refusing to overwrite existing file: {target}")
 
     backup_path = None
