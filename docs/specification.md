@@ -31,6 +31,7 @@ Profile: **personal + work tools**. First setup starts after Apple ID sign-in on
 | Item | Status | Notes / verification |
 | --- | --- | --- |
 | iTerm2 | Required | Install and verify app launch; preserve an existing installation. |
+| iTerm2 profiles | Required | Install the reviewed `Cielo Default` and `Cielo Floating` Dynamic Profiles from versioned JSON, keep the exported floating-window hotkey, leave working directory unset to use iTerm2's home-directory default, install the profile's Roboto Mono Powerline font, and back up/restore the Cielo-managed profile file. |
 | PyCharm (free core feature set) | Required | Install the current unified PyCharm cask; JetBrains discontinued the separate Community Edition and provides its core features in unified PyCharm for free. |
 | Visual Studio Code | Required | Install the `visual-studio-code` Homebrew cask and preserve an existing app installation. |
 | Oh My Zsh | Required | Install after base Zsh is available; verify shell startup. |
