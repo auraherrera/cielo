@@ -11,12 +11,12 @@ def verify() -> int:
     failures = []
     refresh_path()
     for name in config.FORMULAE:
-        if not formula_present(name):
+        if not formula_present(name) and not (name == "podman" and shutil.which("podman")):
             failures.append(f"missing Homebrew formula: {name}")
     for name in config.CASKS:
         if not cask_present(name) and not any(path.exists() for path in known_app_paths(name)):
             failures.append(f"missing Homebrew cask: {name}")
-    for exe, args in [("aws", ["--version"]), ("node", ["--version"]), ("cdk", ["--version"]), ("kubectl", ["version", "--client"]), ("kind", ["version"])]:
+    for exe, args in [("aws", ["--version"]), ("node", ["--version"]), ("cdk", ["--version"]), ("kubectl", ["version", "--client"]), ("kind", ["version"]), ("podman", ["--version"])]:
         path = shutil.which(exe)
         if not path:
             failures.append(f"missing executable: {exe}")
