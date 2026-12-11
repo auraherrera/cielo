@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from . import config
@@ -45,10 +46,24 @@ def cask_present(name: str) -> bool:
 
 
 def homebrew_items(kind: str) -> set[str]:
-    env = dict(os.environ, HOMEBREW_NO_AUTO_UPDATE="1", HOMEBREW_NO_INSTALL_FROM_API="1",
-               HOMEBREW_CACHE="/tmp/cielo-brew-cache",
-               HOMEBREW_LOGS="/tmp/cielo-brew-logs")
-    result = subprocess.run([brew(), "list", f"--{kind}", "--full-name"], text=True, capture_output=True, env=env)
+    with tempfile.TemporaryDirectory(prefix="cielo-brew-") as temp_root:
+        cache = Path(temp_root) / "cache"
+        logs = Path(temp_root) / "logs"
+        cache.mkdir()
+        logs.mkdir()
+        env = dict(
+            os.environ,
+            HOMEBREW_NO_AUTO_UPDATE="1",
+            HOMEBREW_NO_INSTALL_FROM_API="1",
+            HOMEBREW_CACHE=str(cache),
+            HOMEBREW_LOGS=str(logs),
+        )
+        result = subprocess.run(
+            [brew(), "list", f"--{kind}", "--full-name"],
+            text=True,
+            capture_output=True,
+            env=env,
+        )
     if result.returncode:
         detail = result.stderr.strip().splitlines()[-1] if result.stderr.strip() else "unknown Homebrew error"
         raise RuntimeError(f"Could not inspect Homebrew {kind} inventory: {detail}")

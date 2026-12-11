@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -58,8 +59,12 @@ def ensure_cdk(journal: dict[str, Any]) -> None:
         set_status(journal, key, "succeeded", installed_by_run=bool(rec.get("installed_by_run", False)))
         return
     set_status(journal, key, "running", present_before=False, installed_by_run=False)
-    os.environ["npm_config_cache"] = "/tmp/cielo-npm-cache"
-    command([npm, "install", "--global", "--prefix", str(Path.home() / ".local"), "aws-cdk"])
+    with tempfile.TemporaryDirectory(prefix="cielo-npm-cache-") as npm_cache:
+        env = dict(os.environ, npm_config_cache=npm_cache)
+        command(
+            [npm, "install", "--global", "--prefix", str(Path.home() / ".local"), "aws-cdk"],
+            env=env,
+        )
     cdk = Path.home() / ".local" / "bin" / "cdk"
     if not cdk.exists() or command([str(cdk), "--version"], check=False).returncode:
         raise RuntimeError("npm completed but AWS CDK CLI verification failed")
