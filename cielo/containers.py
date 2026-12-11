@@ -13,9 +13,13 @@ from .system import app_present, command
 
 def ensure_podman(journal: dict[str, Any]) -> bool:
     key = "podman-desktop-onboarding"
-    if not app_present() or not shutil.which("podman"):
-        set_status(journal, key, "needs_manual_action", url="https://podman-desktop.io/downloads/macos")
-        print("Install Podman Desktop: https://podman-desktop.io — complete engine/machine onboarding, then run uv run cielo resume")
+    if not app_present():
+        set_status(journal, key, "needs_manual_action", url="https://podman-desktop.io")
+        print("Podman Desktop was not detected; install it from https://podman-desktop.io, then run uv run cielo resume")
+        return False
+    if not shutil.which("podman"):
+        set_status(journal, key, "needs_manual_action", url="https://podman-desktop.io/docs/installation/macos-install")
+        print("Podman CLI was not detected. Complete Podman installation in Podman Desktop or check its CLI path, then run uv run cielo resume")
         return False
     machines = command(["podman", "machine", "list", "--format", "json"], check=False)
     if machines.returncode != 0:
