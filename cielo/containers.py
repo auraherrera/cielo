@@ -15,7 +15,7 @@ def ensure_podman(journal: dict[str, Any]) -> bool:
     key = "podman-desktop-onboarding"
     if not app_present() or not shutil.which("podman"):
         set_status(journal, key, "needs_manual_action", url="https://podman-desktop.io/downloads/macos")
-        print("Install Podman Desktop from its official macOS installer, complete engine/machine onboarding, then run uv run cielo resume")
+        print("Install Podman Desktop: https://podman-desktop.io — complete engine/machine onboarding, then run uv run cielo resume")
         return False
     machines = command(["podman", "machine", "list", "--format", "json"], check=False)
     if machines.returncode != 0:
