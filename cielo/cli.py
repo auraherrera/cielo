@@ -24,7 +24,9 @@ def plan() -> int:
     print("  Install AWS CLI v2 via Homebrew and verify version 2")
     print("  Install AWS CDK v2 with npm (requires Node.js LTS 22+)")
     print("  Install Oh My Zsh and configure Antigen")
-    print("  Install Podman Desktop and complete its interactive onboarding")
+    print("  Install Podman Desktop and Podman CLI through Homebrew")
+    print("  Install Spotify through Homebrew")
+    print("  Complete Podman Desktop machine onboarding before creating the kind cluster")
     print("  Create and verify local kind cluster with the Podman provider")
     return 0
 
@@ -53,7 +55,7 @@ def _report_user_configuration() -> None:
     print(f"  {'PRESENT' if (omz / 'oh-my-zsh.sh').is_file() else 'INSTALL'} Oh My Zsh")
     print(f"  {'PRESENT' if managed.exists() else 'CREATE'} managed Antigen config at {managed}")
     print(f"  {'EXISTS; append backed-up loader' if rc.exists() else 'CREATE'} ~/.zshrc")
-    print(f"  {'PRESENT' if app_present() else 'MANUAL INSTALL'} Podman Desktop (official macOS installer)")
+    print(f"  {'READY' if app_present() and shutil.which('podman') else 'CHECK'} Podman Desktop and CLI onboarding")
     print(f"  {'PRESENT' if shutil.which('aws') else 'INSTALL'} AWS CLI (verify v2)")
     print(f"  {'PRESENT' if shutil.which('cdk') else 'INSTALL'} AWS CDK v2 in ~/.local (requires Node LTS)")
     print("  AFTER onboarding: create local kind cluster 'cielo' with the Podman provider")
