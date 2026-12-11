@@ -36,6 +36,7 @@ Profile: **personal + work tools**. First setup starts after Apple ID sign-in on
 | Zsh syntax highlighting theme | Required | Use the Catppuccin Mocha style from `catppuccin/zsh-syntax-highlighting`; source it before Antigen activates `zsh-syntax-highlighting`, and include the managed theme file in backup and rollback. |
 | PyCharm (free core feature set) | Required | Install the current unified PyCharm cask; JetBrains discontinued the separate Community Edition and provides its core features in unified PyCharm for free. |
 | Visual Studio Code | Required | Install the `visual-studio-code` Homebrew cask and preserve an existing app installation. |
+| VS Code Catppuccin | Required | Keep a dedicated importable VS Code profile in `config/vscode/` with Catppuccin Mocha color and icon themes, official extensions, and recommended settings; import through the Profiles editor so existing default settings remain intact. |
 | Oh My Zsh | Required | Install after base Zsh is available; verify shell startup. |
 | Antigen | Required | User specifically named it; verify plugin manager initializes. |
 | GitHub CLI (`gh`) | Required | Install, verify `gh --version`; login remains interactive and must not be scripted with credentials. |
