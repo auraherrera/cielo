@@ -77,8 +77,10 @@ def homebrew_items(kind: str) -> set[str]:
 def known_app_paths(name: str) -> list[Path]:
     paths = {
         "iterm2": [Path("/Applications/iTerm.app"), Path("/Applications/iTerm2.app"), Path.home() / "Applications" / "iTerm.app"],
+        "pycharm": [Path("/Applications/PyCharm.app"), Path.home() / "Applications" / "PyCharm.app"],
         "podman-desktop": [Path("/Applications/Podman Desktop.app"), Path.home() / "Applications" / "Podman Desktop.app"],
         "spotify": [Path("/Applications/Spotify.app"), Path.home() / "Applications" / "Spotify.app"],
+        "visual-studio-code": [Path("/Applications/Visual Studio Code.app"), Path.home() / "Applications" / "Visual Studio Code.app"],
     }
     return paths.get(name, [])
 
