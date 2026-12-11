@@ -9,6 +9,7 @@ from typing import Any
 
 from . import config
 from .containers import ensure_kind_cluster, ensure_podman
+from .console import colorize, label
 from .journal import digest, run_dir, save, set_status, step_record
 from .packages import ensure_brew_item, ensure_cdk
 from .shell import ensure_oh_my_zsh, ensure_shell_config
@@ -104,13 +105,13 @@ def execute(journal: dict[str, Any]) -> int:
         ensure_kind_cluster(journal)
         journal["status"] = "complete"
         save(journal)
-        print(f"Setup run {journal['run_id']} completed")
+        print(f"{label('SUCCESS')} Setup run {journal['run_id']} completed")
         return 0
     except Exception as exc:
         compensate_running_steps(journal)
         journal["status"] = "failed"
         journal["failure"] = str(exc)
         save(journal)
-        print(f"Setup run {journal['run_id']} failed: {exc}", file=sys.stderr)
-        print("Fix the cause, then rerun: uv run cielo resume", file=sys.stderr)
+        print(colorize(f"ERROR: Setup run {journal['run_id']} failed: {exc}", "red", sys.stderr), file=sys.stderr)
+        print(colorize("Fix the cause, then rerun: uv run cielo resume", "yellow", sys.stderr), file=sys.stderr)
         return 1
