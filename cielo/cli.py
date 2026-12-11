@@ -25,6 +25,7 @@ def plan() -> int:
     print("  Install AWS CLI v2 via Homebrew and verify version 2")
     print("  Install AWS CDK v2 with npm (requires Node.js LTS 22+)")
     print("  Install Oh My Zsh and configure Antigen")
+    print("  Install the Roboto Mono Powerline font and configure Cielo iTerm2 profiles")
     print("  Install Podman Desktop and Podman CLI through Homebrew")
     print("  Install Spotify through Homebrew")
     print("  Complete Podman Desktop machine onboarding before creating the kind cluster")
@@ -60,6 +61,8 @@ def _report_user_configuration() -> None:
     print(f"  {label('READY' if app_present() and shutil.which('podman') else 'CHECK')} Podman Desktop and CLI onboarding")
     print(f"  {label('PRESENT' if shutil.which('aws') else 'INSTALL')} AWS CLI (verify v2)")
     print(f"  {label('PRESENT' if shutil.which('cdk') else 'INSTALL')} AWS CDK v2 in ~/.local (requires Node LTS)")
+    dynamic_profiles = Path.home() / "Library" / "Application Support" / "iTerm2" / "DynamicProfiles" / "cielo.json"
+    print(f"  {label('PRESENT' if dynamic_profiles.is_file() else 'CREATE')} Cielo iTerm2 Dynamic Profiles at {dynamic_profiles}")
     print("  AFTER onboarding: create local kind cluster 'cielo' with the Podman provider")
 
 
