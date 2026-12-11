@@ -1,5 +1,9 @@
 # Interactive setup steps
 
+## Catppuccin Zsh syntax highlighting
+
+Cielo uses the Catppuccin Mocha style from `catppuccin/zsh-syntax-highlighting`. It sources the style before Antigen activates `zsh-syntax-highlighting`, following the upstream ordering requirement. The vendored style and its MIT license are in `config/zsh/`.
+
 ## iTerm2 profiles
 
 Cielo installs the versioned profiles from `config/iterm2/dynamic_profiles.json` into iTerm2's Dynamic Profiles directory. iTerm2 loads those profiles while it is running; choose **Cielo Default** or **Cielo Floating** from the profile menu. Their working-directory setting is omitted so iTerm2 uses its standard home-directory default on each Mac. The floating profile retains its configured hotkey. The selected Roboto Mono Powerline font is installed through Homebrew. To change profile settings, edit the JSON in Cielo and rerun/resume setup; Cielo backs up an existing managed copy and rollback restores it.
