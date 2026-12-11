@@ -1,5 +1,6 @@
 """Post-install checks for the declared Cielo profile."""
 
+import json
 import shutil
 from pathlib import Path
 
@@ -47,6 +48,14 @@ def verify() -> int:
         failures.append("managed Antigen configuration is missing")
     if not user_zsh.is_file() or "cielo managed loader" not in user_zsh.read_text(errors="replace"):
         failures.append(".zshrc setup loader is missing")
+    dynamic_profiles = Path.home() / "Library" / "Application Support" / "iTerm2" / "DynamicProfiles" / "cielo.json"
+    try:
+        profiles = json.loads(dynamic_profiles.read_text(encoding="utf-8"))
+        names = {profile.get("Name") for profile in profiles.get("Profiles", [])}
+        if profiles.get("_CieloManaged") is not True or not {"Cielo Default", "Cielo Floating"}.issubset(names):
+            failures.append("Cielo iTerm2 Dynamic Profiles are incomplete")
+    except (OSError, ValueError):
+        failures.append("Cielo iTerm2 Dynamic Profiles are missing or invalid")
     if shutil.which("zsh") and managed_zsh.is_file() and command(["zsh", "-n", str(managed_zsh)], check=False).returncode:
         failures.append("managed Zsh configuration has a syntax error")
     if not app_present():
