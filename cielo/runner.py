@@ -48,11 +48,12 @@ def compensate_running_steps(journal: dict[str, Any]) -> None:
                 if target.exists():
                     shutil.rmtree(target)
                 set_status(journal, key, "rolled_back", installed_by_run=False, failure_compensated=True)
-            elif key in {"managed-zshrc", "zshrc-loader", "iterm2-dynamic-profiles"} and rec.get("changed_by_run"):
+            elif key in {"managed-zshrc", "zshrc-loader", "iterm2-dynamic-profiles", "catppuccin-zsh-highlighting"} and rec.get("changed_by_run"):
                 targets = {
                     "managed-zshrc": Path.home() / ".config/cielo/zshrc",
                     "zshrc-loader": Path.home() / ".zshrc",
                     "iterm2-dynamic-profiles": Path.home() / "Library" / "Application Support" / "iTerm2" / "DynamicProfiles" / "cielo.json",
+                    "catppuccin-zsh-highlighting": Path.home() / ".config" / "cielo" / "catppuccin_mocha-zsh-syntax-highlighting.zsh",
                 }
                 target = targets[key]
                 current = target.read_bytes() if target.exists() else None
