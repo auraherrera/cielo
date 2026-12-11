@@ -7,7 +7,7 @@ Cielo is a repeatable setup project for a new personal Mac with work development
 ## Profile
 
 - iTerm2, Oh My Zsh, Antigen, GitHub CLI, AWS CLI v2, AWS CDK v2, Node.js LTS, `kubectl`, `kind`, and Podman Desktop.
-- A local `kind` cluster backed by Podman.
+- A local `kind` cluster backed by Podman, with `tmux` installed for the configured Antigen plugin.
 - Cielo-managed iTerm2 Dynamic Profiles for the default and floating windows.
 - GitHub SSH setup and recovery guidance for a future Mac.
 - Credentials and private keys stay outside this repository.
