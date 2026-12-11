@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .journal import set_status, step_record
+from .console import label
 from .system import (
     brew, cask_present, command, formula_present, known_app_paths,
     npm_package_present, refresh_path, verify_brew_item,
@@ -18,16 +19,16 @@ def ensure_brew_item(journal: dict[str, Any], kind: str, name: str) -> bool:
     rec = step_record(journal, key)
     if kind == "cask" and not present and any(path.exists() for path in known_app_paths(name)):
         set_status(journal, key, "succeeded", installed_by_run=False, external_app_present=True)
-        print(f"Preserving existing {name} app; it is present outside Homebrew management")
+        print(f"{label('PRESERVE')} existing {name} app; it is present outside Homebrew management")
         return True
     if kind == "formula" and name == "podman" and not present and shutil.which("podman"):
         verify_brew_item(kind, name)
         set_status(journal, key, "succeeded", installed_by_run=False, external_install_present=True)
-        print("Preserving existing Podman CLI installation")
+        print(f"{label('PRESERVE')} existing Podman CLI installation")
         return True
     if kind == "formula" and name == "podman" and not present and any(path.exists() for path in known_app_paths("podman-desktop")):
         set_status(journal, key, "needs_manual_action", detail="Existing Podman Desktop is outside Homebrew; finish its matching CLI installation before resuming")
-        print("An existing Podman Desktop app was detected without its CLI. Finish the CLI installation through that app before resuming; Cielo will avoid mixing Homebrew and installer-managed Podman components.")
+        print(f"{label('ACTION')} An existing Podman Desktop app was detected without its CLI. Finish the CLI installation through that app before resuming; Cielo will avoid mixing Homebrew and installer-managed Podman components.")
         return False
     if rec.get("status") == "running" and rec.get("present_before") is False and present:
         rec["installed_by_run"] = True
