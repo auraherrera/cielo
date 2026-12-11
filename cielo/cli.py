@@ -28,6 +28,7 @@ def plan() -> int:
     print("  Install the Roboto Mono Powerline font and configure Cielo iTerm2 profiles")
     print("  Install Podman Desktop and Podman CLI through Homebrew")
     print("  Install Spotify through Homebrew")
+    print("  Import the Cielo Catppuccin VS Code profile interactively from config/vscode/cielo.code-profile")
     print("  Complete Podman Desktop machine onboarding before creating the kind cluster")
     print("  Create and verify local kind cluster with the Podman provider")
     return 0
