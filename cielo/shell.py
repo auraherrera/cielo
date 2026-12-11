@@ -14,20 +14,23 @@ def write_managed_file(journal: dict[str, Any], key: str, target: Path, content:
     wanted = content.encode()
     rec = step_record(journal, key)
     existing = target.read_bytes() if target.exists() else None
+    existing_hash = digest(existing) if existing is not None else None
     if existing == wanted:
         set_status(journal, key, "succeeded", changed_by_run=bool(rec.get("changed_by_run", False)))
         return
-    if rec.get("status") == "running" and rec.get("after_hash") and existing and digest(existing) == rec["after_hash"]:
-        set_status(journal, key, "succeeded", changed_by_run=True)
-        return
-    if rec.get("status") == "running" and rec.get("before_hash") is not None and existing and digest(existing) == rec["before_hash"]:
-        pass
-    elif rec.get("status") == "running" and rec.get("before_hash") is None and existing is None:
-        pass
-    elif existing is not None and rec.get("status") not in {"running", "succeeded"}:
+    state = rec.get("status")
+    if state == "running":
+        if existing_hash == rec.get("after_hash"):
+            if existing_hash == rec.get("desired_hash"):
+                set_status(journal, key, "succeeded", changed_by_run=True)
+                return
+        elif existing_hash != rec.get("before_hash"):
+            raise RuntimeError(f"Managed file changed during setup; review before updating: {target}")
+    elif state == "succeeded":
+        if existing_hash != rec.get("after_hash"):
+            raise RuntimeError(f"Managed file changed since setup; review before updating: {target}")
+    elif existing is not None and not existing.startswith(b"# Managed by cielo."):
         raise RuntimeError(f"Refusing to overwrite existing file: {target}")
-    elif existing is not None and rec.get("status") == "succeeded":
-        raise RuntimeError(f"Managed file changed since setup; review before updating: {target}")
 
     backup_path = None
     if existing is not None and not rec.get("backup"):
