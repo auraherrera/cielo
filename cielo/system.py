@@ -108,10 +108,10 @@ def verify_brew_item(kind: str, name: str) -> None:
         if not version.startswith("24."):
             raise RuntimeError(f"Expected Node.js 24 LTS; found {version or 'no node executable'}")
         return
-    executable = {"awscli": "aws", "gh": "gh", "kind": "kind", "kubectl": "kubectl", "kubernetes-cli": "kubectl", "podman": "podman"}.get(name)
+    executable = {"awscli": "aws", "gh": "gh", "kind": "kind", "kubectl": "kubectl", "kubernetes-cli": "kubectl", "podman": "podman", "tmux": "tmux"}.get(name)
     if not executable or not shutil.which(executable):
         raise RuntimeError(f"Homebrew formula {name} did not provide its expected executable")
-    args = ["--version"] if executable in {"aws", "gh", "podman"} else (["version", "--client"] if executable == "kubectl" else ["version"])
+    args = ["--version"] if executable in {"aws", "gh", "podman", "tmux"} else (["version", "--client"] if executable == "kubectl" else ["version"])
     result = command([shutil.which(executable), *args], check=False)
     output = result.stdout + result.stderr
     if result.returncode:
