@@ -11,6 +11,7 @@ from . import config
 from .containers import ensure_kind_cluster, ensure_podman
 from .console import colorize, label
 from .journal import digest, run_dir, save, set_status, step_record
+from .iterm import ensure_iterm_profiles
 from .packages import ensure_brew_item, ensure_cdk
 from .shell import ensure_oh_my_zsh, ensure_shell_config
 from .system import brew, cask_present, command, formula_present, npm_package_present, refresh_path
@@ -47,8 +48,13 @@ def compensate_running_steps(journal: dict[str, Any]) -> None:
                 if target.exists():
                     shutil.rmtree(target)
                 set_status(journal, key, "rolled_back", installed_by_run=False, failure_compensated=True)
-            elif key in {"managed-zshrc", "zshrc-loader"} and rec.get("changed_by_run"):
-                target = Path.home() / (".zshrc" if key == "zshrc-loader" else ".config/cielo/zshrc")
+            elif key in {"managed-zshrc", "zshrc-loader", "iterm2-dynamic-profiles"} and rec.get("changed_by_run"):
+                targets = {
+                    "managed-zshrc": Path.home() / ".config/cielo/zshrc",
+                    "zshrc-loader": Path.home() / ".zshrc",
+                    "iterm2-dynamic-profiles": Path.home() / "Library" / "Application Support" / "iTerm2" / "DynamicProfiles" / "cielo.json",
+                }
+                target = targets[key]
                 current = target.read_bytes() if target.exists() else None
                 current_hash = digest(current) if current is not None else None
                 if current_hash in {rec.get("desired_hash"), rec.get("after_hash"), rec.get("before_hash")}:
@@ -98,6 +104,7 @@ def execute(journal: dict[str, Any]) -> int:
         ensure_oh_my_zsh(journal)
         ensure_cdk(journal)
         ensure_shell_config(journal)
+        ensure_iterm_profiles(journal)
         if not ensure_podman(journal):
             journal["status"] = "waiting_manual_action"
             save(journal)
