@@ -1,0 +1,130 @@
+"""Command-line interface for Cielo."""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+from . import config
+from .journal import latest_run, load, new_journal, save
+from .rollback import rollback
+from .runner import execute
+from .system import app_present, cask_present, formula_present, known_app_paths
+from .verification import verify
+
+def plan() -> int:
+    print("Setup plan (no changes):")
+    for name in config.FORMULAE:
+        print(f"  Homebrew formula: {name}")
+    for name in config.CASKS:
+        print(f"  Homebrew cask: {name}")
+    print("  Install AWS CLI v2 via Homebrew and verify version 2")
+    print("  Install AWS CDK v2 with npm (requires Node.js LTS 22+)")
+    print("  Install Oh My Zsh and configure Antigen")
+    print("  Install Podman Desktop and complete its interactive onboarding")
+    print("  Create and verify local kind cluster with the Podman provider")
+    return 0
+
+def preflight() -> int:
+    print("Read-only preflight; no setup changes will be made.")
+    version_result = subprocess.run(["sw_vers", "-productVersion"], text=True, capture_output=True)
+    version = version_result.stdout.strip() if version_result.returncode == 0 else "unknown macOS"
+    print(f"Target: {os.uname().machine}, macOS {version}; Homebrew: {shutil.which('brew') or 'not on PATH'}")
+    if not shutil.which("brew"):
+        print("Homebrew bootstrap is required before package installation.")
+    has_brew = bool(shutil.which("brew"))
+    for name in config.FORMULAE:
+        print(f"  {'PRESENT' if has_brew and formula_present(name) else 'INSTALL'} Homebrew formula {name}")
+    for name in config.CASKS:
+        if has_brew and cask_present(name):
+            print(f"  PRESENT Homebrew cask {name}")
+        elif any(path.exists() for path in known_app_paths(name)):
+            print(f"  PRESERVE existing {name} app; not Homebrew-managed")
+        else:
+            print(f"  INSTALL Homebrew cask {name}")
+    omz = Path.home() / ".oh-my-zsh"
+    managed = Path.home() / ".config" / "cielo" / "zshrc"
+    rc = Path.home() / ".zshrc"
+    print(f"  {'PRESENT' if (omz / 'oh-my-zsh.sh').is_file() else 'INSTALL'} Oh My Zsh")
+    print(f"  {'PRESENT' if managed.exists() else 'CREATE'} managed Antigen config at {managed}")
+    print(f"  {'EXISTS; append backed-up loader' if rc.exists() else 'CREATE'} ~/.zshrc")
+    print(f"  {'PRESENT' if app_present() else 'MANUAL INSTALL'} Podman Desktop (official macOS installer)")
+    print(f"  {'PRESENT' if shutil.which('aws') else 'INSTALL'} AWS CLI (verify v2)")
+    print(f"  {'PRESENT' if shutil.which('cdk') else 'INSTALL'} AWS CDK v2 in ~/.local (requires Node LTS)")
+    print("  AFTER onboarding: create local kind cluster 'cielo' with the Podman provider")
+    print("No AWS or GitHub credentials will be created or copied.")
+    return 0
+
+def bootstrap() -> int:
+    """Install or prompt for the native prerequisites Cielo needs."""
+    try:
+        selected = subprocess.run(["xcode-select", "-p"], text=True, capture_output=True)
+    except FileNotFoundError:
+        selected = subprocess.CompletedProcess(["xcode-select", "-p"], 127, "", "xcode-select not found")
+    if selected.returncode:
+        print("Apple Command Line Tools are required. Starting Apple's interactive installer.")
+        subprocess.run(["xcode-select", "--install"], check=False)
+        print("Finish the installer, then rerun: uv run cielo bootstrap")
+        return 2
+
+    if shutil.which("brew"):
+        print("Homebrew is already available")
+        return 0
+
+    print("Installing Homebrew from its official bootstrap script")
+    try:
+        with urllib.request.urlopen("https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh", timeout=60) as response:
+            installer = response.read().decode("utf-8")
+    except Exception as exc:
+        print(f"Could not download the Homebrew installer: {exc}", file=sys.stderr)
+        return 1
+    env = dict(os.environ, NONINTERACTIVE="1")
+    result = subprocess.run(["/bin/bash"], input=installer, text=True, env=env)
+    if result.returncode:
+        print("Homebrew installation failed; fix the reported issue, then rerun bootstrap", file=sys.stderr)
+        return result.returncode
+    candidate = "/opt/homebrew/bin" if Path("/opt/homebrew/bin/brew").is_file() else "/usr/local/bin"
+    os.environ["PATH"] = candidate + os.pathsep + os.environ.get("PATH", "")
+    if not shutil.which("brew"):
+        print("Homebrew installer completed but brew was not found on the expected paths", file=sys.stderr)
+        return 1
+    print("Homebrew is ready. Next run: uv run cielo preflight")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["plan", "preflight", "bootstrap", "apply", "resume", "verify", "rollback"])
+    parser.add_argument("run_id", nargs="?")
+    parser.add_argument("--dry-run", action="store_true", help="show actions without applying them")
+    args = parser.parse_args()
+
+    if args.command == "plan":
+        return plan()
+    if args.command == "preflight":
+        return preflight()
+    if args.command == "bootstrap":
+        return bootstrap()
+    if args.command == "verify":
+        return verify()
+    if args.command in {"apply", "resume"} and args.dry_run:
+        return plan()
+    if args.command == "apply":
+        journal = new_journal()
+        save(journal)
+        print(f"Starting setup run {journal['run_id']}")
+        return execute(journal)
+    if args.command == "resume":
+        run_id = args.run_id or latest_run()
+        journal = load(run_id)
+        print(f"Resuming setup run {run_id}")
+        return execute(journal)
+    run_id = args.run_id or latest_run()
+    return rollback(load(run_id), dry_run=args.dry_run)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

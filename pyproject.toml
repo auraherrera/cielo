@@ -5,8 +5,12 @@ description = "Repeatable setup for a personal Mac with work development tools"
 requires-python = ">=3.11"
 dependencies = []
 
+[project.scripts]
+cielo = "cielo.cli:main"
+
 [dependency-groups]
 dev = ["pytest>=8.0"]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

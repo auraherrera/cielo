@@ -1,0 +1,1 @@
+"""Cielo Mac setup manager."""

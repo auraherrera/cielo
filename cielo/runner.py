@@ -1,0 +1,113 @@
+"""Apply/resume orchestration and compensation for interrupted tasks."""
+
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+from typing import Any
+
+from . import config
+from .containers import ensure_kind_cluster, ensure_podman
+from .journal import digest, run_dir, save, set_status, step_record
+from .packages import ensure_brew_item, ensure_cdk
+from .shell import ensure_oh_my_zsh, ensure_shell_config
+from .system import brew, cask_present, command, formula_present, npm_package_present, refresh_path
+
+def compensate_running_steps(journal: dict[str, Any]) -> None:
+    """Undo only the currently interrupted/failed task when its state is owned."""
+    for key, rec in reversed(list(journal.get("steps", {}).items())):
+        if rec.get("status") != "running":
+            continue
+        try:
+            if key.startswith("formula:") and rec.get("present_before") is False:
+                name = key.split(":", 1)[1]
+                if formula_present(name):
+                    command([brew(), "uninstall", "--formula", name])
+                    if formula_present(name):
+                        raise RuntimeError(f"{name} remains installed")
+                set_status(journal, key, "rolled_back", installed_by_run=False, failure_compensated=True)
+            elif key.startswith("cask:") and rec.get("present_before") is False:
+                name = key.split(":", 1)[1]
+                if cask_present(name):
+                    command([brew(), "uninstall", "--cask", name])
+                    if cask_present(name):
+                        raise RuntimeError(f"{name} remains installed")
+                set_status(journal, key, "rolled_back", installed_by_run=False, failure_compensated=True)
+            elif key == "npm:aws-cdk" and rec.get("present_before") is False:
+                if npm_package_present("aws-cdk"):
+                    npm = shutil.which("npm") or "npm"
+                    command([npm, "uninstall", "--global", "--prefix", str(Path.home() / ".local"), "aws-cdk"])
+                    if npm_package_present("aws-cdk"):
+                        raise RuntimeError("aws-cdk remains installed")
+                set_status(journal, key, "rolled_back", installed_by_run=False, failure_compensated=True)
+            elif key == "oh-my-zsh" and rec.get("present_before") is False:
+                target = Path.home() / ".oh-my-zsh"
+                if target.exists():
+                    shutil.rmtree(target)
+                set_status(journal, key, "rolled_back", installed_by_run=False, failure_compensated=True)
+            elif key in {"managed-zshrc", "zshrc-loader"} and rec.get("changed_by_run"):
+                target = Path.home() / (".zshrc" if key == "zshrc-loader" else ".config/cielo/zshrc")
+                current = target.read_bytes() if target.exists() else None
+                current_hash = digest(current) if current is not None else None
+                if current_hash in {rec.get("desired_hash"), rec.get("after_hash"), rec.get("before_hash")}:
+                    if rec.get("before_exists"):
+                        backup = Path(rec["backup"])
+                        target.write_bytes(backup.read_bytes())
+                        if rec.get("before_mode") is not None:
+                            os.chmod(target, rec["before_mode"])
+                        if digest(target.read_bytes()) != rec.get("before_hash"):
+                            raise RuntimeError(f"failed to restore {target}")
+                    elif target.exists():
+                        target.unlink()
+                    set_status(journal, key, "rolled_back", changed_by_run=False, failure_compensated=True)
+                else:
+                    set_status(journal, key, "needs_manual_action", failure="file changed during failed setup; left untouched")
+            elif key == "kind-cluster:cielo" and rec.get("not_present_before"):
+                clusters = command(["kind", "get", "clusters"], check=False)
+                if clusters.returncode == 0 and "cielo" in clusters.stdout.split():
+                    command(["kind", "delete", "cluster", "--name", "cielo"])
+                set_status(journal, key, "rolled_back", created_by_run=False, failure_compensated=True)
+            elif key == "podman-machine-start" and rec.get("started_by_run"):
+                machines = command(["podman", "machine", "list", "--format", "json"], check=False)
+                parsed = json.loads(machines.stdout or "[]") if machines.returncode == 0 else []
+                if any(item.get("Running") or item.get("running") for item in parsed):
+                    command(["podman", "machine", "stop"])
+                set_status(journal, key, "rolled_back", started_by_run=False, failure_compensated=True)
+            else:
+                set_status(journal, key, "failed", failure_compensated=False)
+        except Exception as compensation_error:
+            set_status(journal, key, "needs_manual_action", compensation_error=str(compensation_error))
+
+def execute(journal: dict[str, Any]) -> int:
+    journal["status"] = "running"
+    save(journal)
+    tasks = []
+    tasks += [("formula", name) for name in config.FORMULAE]
+    tasks += [("cask", name) for name in config.CASKS]
+    try:
+        for kind, name in tasks:
+            key = f"{kind}:{name}"
+            if not ensure_brew_item(journal, kind, name):
+                return 2
+        refresh_path()
+        ensure_oh_my_zsh(journal)
+        ensure_cdk(journal)
+        ensure_shell_config(journal)
+        if not ensure_podman(journal):
+            journal["status"] = "waiting_manual_action"
+            save(journal)
+            return 2
+        ensure_kind_cluster(journal)
+        journal["status"] = "complete"
+        save(journal)
+        print(f"Setup run {journal['run_id']} completed")
+        return 0
+    except Exception as exc:
+        compensate_running_steps(journal)
+        journal["status"] = "failed"
+        journal["failure"] = str(exc)
+        save(journal)
+        print(f"Setup run {journal['run_id']} failed: {exc}", file=sys.stderr)
+        print("Fix the cause, then rerun: uv run cielo resume", file=sys.stderr)
+        return 1

@@ -1,0 +1,122 @@
+"""Oh My Zsh and user shell configuration with backups."""
+
+import os
+import shutil
+import stat
+from pathlib import Path
+from typing import Any
+
+from . import config
+from .journal import digest, run_dir, set_status, step_record
+from .system import brew, command
+
+def write_managed_file(journal: dict[str, Any], key: str, target: Path, content: str) -> None:
+    wanted = content.encode()
+    rec = step_record(journal, key)
+    existing = target.read_bytes() if target.exists() else None
+    if existing == wanted:
+        set_status(journal, key, "succeeded", changed_by_run=bool(rec.get("changed_by_run", False)))
+        return
+    if rec.get("status") == "running" and rec.get("after_hash") and existing and digest(existing) == rec["after_hash"]:
+        set_status(journal, key, "succeeded", changed_by_run=True)
+        return
+    if rec.get("status") == "running" and rec.get("before_hash") is not None and existing and digest(existing) == rec["before_hash"]:
+        pass
+    elif rec.get("status") == "running" and rec.get("before_hash") is None and existing is None:
+        pass
+    elif existing is not None and rec.get("status") not in {"running", "succeeded"}:
+        raise RuntimeError(f"Refusing to overwrite existing file: {target}")
+    elif existing is not None and rec.get("status") == "succeeded":
+        raise RuntimeError(f"Managed file changed since setup; review before updating: {target}")
+
+    backup_path = None
+    if existing is not None and not rec.get("backup"):
+        backup_path = run_dir(journal["run_id"]) / "backups" / (key.replace("/", "_").replace(":", "_") + ".bak")
+        backup_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        backup_path.write_bytes(existing)
+        os.chmod(backup_path, 0o600)
+    elif rec.get("backup"):
+        backup_path = Path(rec["backup"])
+
+    before_mode = stat.S_IMODE(target.stat().st_mode) if target.exists() else None
+    set_status(journal, key, "running", before_hash=digest(existing) if existing is not None else None,
+               before_exists=existing is not None, before_mode=before_mode, backup=str(backup_path) if backup_path else None,
+               desired_hash=digest(wanted), changed_by_run=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp = target.with_name(target.name + ".cielo.tmp")
+    temp.write_bytes(wanted)
+    os.chmod(temp, before_mode if before_mode is not None else 0o600)
+    temp.replace(target)
+    if target.read_bytes() != wanted:
+        raise RuntimeError(f"File verification failed: {target}")
+    set_status(journal, key, "succeeded", after_hash=digest(wanted))
+
+
+def append_managed_block(journal: dict[str, Any], key: str, target: Path, marker: str, block: str) -> None:
+    rec = step_record(journal, key)
+    existing = target.read_bytes() if target.exists() else b""
+    text = existing.decode(errors="replace")
+    if marker in text:
+        changed = bool(rec.get("changed_by_run")) or rec.get("status") == "running"
+        set_status(journal, key, "succeeded", changed_by_run=changed, after_hash=digest(existing))
+        return
+    updated = (text.rstrip() + block).encode()
+    before_mode = stat.S_IMODE(target.stat().st_mode) if target.exists() else None
+    backup_path = None
+    if existing and not rec.get("backup"):
+        backup_path = run_dir(journal["run_id"]) / "backups" / (key.replace("/", "_").replace(":", "_") + ".bak")
+        backup_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        backup_path.write_bytes(existing)
+        os.chmod(backup_path, 0o600)
+    elif rec.get("backup"):
+        backup_path = Path(rec["backup"])
+    set_status(journal, key, "running", before_hash=digest(existing) if target.exists() else None,
+               before_exists=target.exists(), before_mode=before_mode, backup=str(backup_path) if backup_path else None,
+               desired_hash=digest(updated), changed_by_run=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp = target.with_name(target.name + ".cielo.tmp")
+    temp.write_bytes(updated)
+    os.chmod(temp, before_mode if before_mode is not None else 0o600)
+    temp.replace(target)
+    if target.read_bytes() != updated:
+        raise RuntimeError(f"Managed block verification failed: {target}")
+    set_status(journal, key, "succeeded", after_hash=digest(updated))
+
+
+def ensure_oh_my_zsh(journal: dict[str, Any]) -> None:
+    target = Path.home() / ".oh-my-zsh"
+    key = "oh-my-zsh"
+    rec = step_record(journal, key)
+    if (target / "oh-my-zsh.sh").is_file():
+        if rec.get("status") == "running" and rec.get("present_before") is False:
+            rec["installed_by_run"] = True
+        set_status(journal, key, "succeeded", installed_by_run=bool(rec.get("installed_by_run", False)))
+        return
+    if target.exists():
+        raise RuntimeError(f"Found an incomplete or unexpected directory at {target}; inspect it before continuing")
+    set_status(journal, key, "running", present_before=False, installed_by_run=False)
+    command(["git", "clone", "--depth", "1", "https://github.com/ohmyzsh/ohmyzsh.git", str(target)])
+    if not (target / "oh-my-zsh.sh").is_file():
+        raise RuntimeError("Oh My Zsh clone is missing oh-my-zsh.sh")
+    set_status(journal, key, "succeeded", installed_by_run=True)
+
+
+def ensure_shell_config(journal: dict[str, Any]) -> None:
+    prefix = command([brew(), "--prefix"]).stdout.strip() or "/opt/homebrew"
+    node_prefix = command([brew(), "--prefix", "node@24"], check=False).stdout.strip()
+    node_path = f'{node_prefix}/bin:' if node_prefix else ""
+    config = f'''# Managed by cielo. Edit the project source, not this generated file.
+export ZSH="$HOME/.oh-my-zsh"
+export PATH="{node_path}$HOME/.local/bin:$PATH"
+source "$ZSH/oh-my-zsh.sh"
+source "{prefix}/share/antigen/antigen.zsh"
+antigen bundle git
+antigen bundle aws
+antigen bundle kubectl
+antigen apply
+'''
+    rc = Path.home() / ".zshrc"
+    managed = Path.home() / ".config" / "cielo" / "zshrc"
+    loader = '''\n# >>> cielo managed loader >>>\n[ -f "$HOME/.config/cielo/zshrc" ] && source "$HOME/.config/cielo/zshrc"\n# <<< cielo managed loader <<<\n'''
+    write_managed_file(journal, "managed-zshrc", managed, config)
+    append_managed_block(journal, "zshrc-loader", rc, "# >>> cielo managed loader >>>", loader)

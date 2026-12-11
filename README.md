@@ -13,19 +13,21 @@ Cielo is a repeatable setup project for a new personal Mac with work development
 
 ## Python environment
 
-Cielo's runner uses Python and the project environment is declared in `pyproject.toml`; use [uv](https://docs.astral.sh/uv/) to select Python and manage Python dependencies. Python 3.11 is the minimum supported version, not a runtime pin; without `--python`, uv uses a compatible interpreter or downloads one when needed. Native macOS applications and command line tools remain in the Homebrew manifest, and AWS CDK remains an npm package because it is a Node.js CLI.
+Cielo's runner is split into small Python modules by responsibility, and the project environment is declared in `pyproject.toml`; use [uv](https://docs.astral.sh/uv/) to select Python and manage Python dependencies. Python 3.11 is the minimum supported version, not a runtime pin; without `--python`, uv uses a compatible interpreter or downloads one when needed. Native macOS applications and command line tools remain in the Homebrew manifest, and AWS CDK remains an npm package because it is a Node.js CLI.
+
+The package is organized around small responsibilities: `cli` for commands, `journal` for durable run state, `system` for Homebrew and subprocess access, `packages` and `shell` for installs and config, `containers` for Podman/kind, and separate `runner`, `verification`, and `rollback` workflows.
 
 On a fresh Mac, install uv using Astral's official installer, then run Cielo through uv:
 
 ```sh
 curl -LsSf https://astral.sh/uv/install.sh | sh
-uv run python cielo.py plan
-uv run python cielo.py bootstrap
-uv run python cielo.py preflight
-uv run python cielo.py apply
-uv run python cielo.py resume
-uv run python cielo.py verify
-uv run python cielo.py rollback RUN_ID
+uv run cielo plan
+uv run cielo bootstrap
+uv run cielo preflight
+uv run cielo apply
+uv run cielo resume
+uv run cielo verify
+uv run cielo rollback RUN_ID
 ```
 
 `bootstrap` checks for Apple Command Line Tools and Homebrew. macOS requires you to finish the interactive Command Line Tools installer before continuing. `preflight` is read-only. `apply` records a durable run journal and stops at interactive macOS steps. `resume` rechecks machine state before continuing. `rollback` previews its actions and reverses only changes attributed to that run; it keeps Homebrew dependencies and Podman VM data.

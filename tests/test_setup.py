@@ -1,4 +1,4 @@
-import importlib.util
+import json
 import os
 import stat
 import tempfile
@@ -6,11 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-
-SETUP_PATH = Path(__file__).resolve().parents[1] / "cielo.py"
-SPEC = importlib.util.spec_from_file_location("cielo_setup", SETUP_PATH)
-setup = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(setup)
+from cielo import config, journal as journal_store, runner, shell
 
 
 class SetupRunnerTests(unittest.TestCase):
@@ -19,88 +15,77 @@ class SetupRunnerTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.home = self.root / "home"
         self.home.mkdir()
-        setup.STATE_ROOT = self.root / "runs"
-        setup.DRY_RUN = False
+        journal_store.STATE_ROOT = self.root / "runs"
 
     def tearDown(self):
         self.temp.cleanup()
 
     def test_journal_round_trips_without_secrets(self):
-        journal = setup.new_journal()
-        setup.save(journal)
-        loaded = setup.load(journal["run_id"])
-        self.assertEqual(loaded["run_id"], journal["run_id"])
+        run = journal_store.new_journal()
+        journal_store.save(run)
+        loaded = journal_store.load(run["run_id"])
+        self.assertEqual(loaded["run_id"], run["run_id"])
         self.assertEqual(loaded["profile"], "personal-work")
-        self.assertNotIn("token", json_text(loaded).lower())
+        self.assertNotIn("token", json.dumps(loaded).lower())
 
     def test_brewfile_is_the_package_inventory(self):
-        self.assertIn("awscli", setup.FORMULAE)
-        self.assertIn("node@24", setup.FORMULAE)
-        self.assertIn("gh", setup.FORMULAE)
-        self.assertIn("iterm2", setup.CASKS)
+        self.assertIn("awscli", config.FORMULAE)
+        self.assertIn("node@24", config.FORMULAE)
+        self.assertIn("gh", config.FORMULAE)
+        self.assertIn("iterm2", config.CASKS)
 
     def test_dedicated_config_refuses_untracked_file(self):
-        journal = setup.new_journal()
+        run = journal_store.new_journal()
         target = self.home / "managed-zshrc"
         target.write_text("# pre-existing user config\n")
         os.chmod(target, 0o644)
         with patch.object(Path, "home", return_value=self.home):
             with self.assertRaises(RuntimeError):
-                setup.write_managed_file(journal, "managed-zshrc", target, "# managed config\n")
+                shell.write_managed_file(run, "managed-zshrc", target, "# managed config\n")
         self.assertEqual(target.read_text(), "# pre-existing user config\n")
 
     def test_loader_block_preserves_and_backs_up_existing_zshrc(self):
-        journal = setup.new_journal()
+        run = journal_store.new_journal()
         target = self.home / ".zshrc"
         target.write_text("# pre-existing user config\n")
         block = '\n# >>> cielo managed loader >>>\nsource "$HOME/.config/cielo/zshrc"\n'
         with patch.object(Path, "home", return_value=self.home):
-            setup.append_managed_block(journal, "zshrc-loader", target, "# >>> cielo managed loader >>>", block)
-        record = journal["steps"]["zshrc-loader"]
+            shell.append_managed_block(run, "zshrc-loader", target, "# >>> cielo managed loader >>>", block)
+        record = run["steps"]["zshrc-loader"]
         self.assertTrue(target.read_text().startswith("# pre-existing user config\n"))
         self.assertIn("cielo managed loader", target.read_text())
         self.assertEqual(Path(record["backup"]).read_text(), "# pre-existing user config\n")
         self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o644)
 
     def test_managed_config_refuses_to_clobber_untracked_file(self):
-        journal = setup.new_journal()
+        run = journal_store.new_journal()
         target = self.home / "existing.conf"
         target.write_text("user data\n")
         with patch.object(Path, "home", return_value=self.home):
             with self.assertRaises(RuntimeError):
-                setup.write_managed_file(journal, "config", target, "managed\n")
+                shell.write_managed_file(run, "config", target, "managed\n")
         self.assertEqual(target.read_text(), "user data\n")
 
     def test_interrupted_run_is_selected_for_resume(self):
-        journal = setup.new_journal()
-        journal["status"] = "waiting_manual_action"
-        setup.save(journal)
-        self.assertEqual(setup.latest_run(), journal["run_id"])
+        run = journal_store.new_journal()
+        run["status"] = "waiting_manual_action"
+        journal_store.save(run)
+        self.assertEqual(journal_store.latest_run(), run["run_id"])
 
     def test_failed_install_compensates_only_a_new_formula(self):
-        journal = setup.new_journal()
-        journal["steps"]["formula:gh"] = {"status": "running", "present_before": False}
-        with patch.object(setup, "formula_present", side_effect=[True, False]), \
-             patch.object(setup, "brew", return_value="/fake/brew"), \
-             patch.object(setup, "command") as run_command:
-            setup.compensate_running_steps(journal)
+        run = journal_store.new_journal()
+        run["steps"]["formula:gh"] = {"status": "running", "present_before": False}
+        with patch("cielo.runner.formula_present", side_effect=[True, False]), \
+             patch("cielo.runner.brew", return_value="/fake/brew"), \
+             patch("cielo.runner.command") as run_command:
+            runner.compensate_running_steps(run)
         run_command.assert_called_once_with(["/fake/brew", "uninstall", "--formula", "gh"])
-        self.assertEqual(journal["steps"]["formula:gh"]["status"], "rolled_back")
+        self.assertEqual(run["steps"]["formula:gh"]["status"], "rolled_back")
 
     def test_failed_install_does_not_remove_preexisting_formula(self):
-        journal = setup.new_journal()
-        journal["steps"]["formula:gh"] = {"status": "running", "present_before": True}
-        with patch.object(setup, "command") as run_command:
-            setup.compensate_running_steps(journal)
+        run = journal_store.new_journal()
+        run["steps"]["formula:gh"] = {"status": "running", "present_before": True}
+        with patch("cielo.runner.command") as run_command:
+            runner.compensate_running_steps(run)
         run_command.assert_not_called()
-        self.assertEqual(journal["steps"]["formula:gh"]["status"], "failed")
-
-
-def json_text(value):
-    import json
-
-    return json.dumps(value)
-
-
-if __name__ == "__main__":
-    unittest.main()
+        self.assertEqual(run["steps"]["formula:gh"]["status"], "failed")

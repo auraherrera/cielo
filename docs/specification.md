@@ -120,7 +120,7 @@ Mark each item `required`, `optional`, `work-only`, or `deferred`. Confirm the c
 - `README`: purpose, prerequisites, first-run steps, recovery and update instructions.
 - `docs/inventory`: categorized setup inventory and decisions.
 - `docs/manual-steps`: sign-ins, licenses, privacy prompts, and steps that require human action.
-- `cielo.py`: the Python CLI for bootstrap, preflight, apply, resume, verification, and rollback.
+- `cielo/`: a small Python package with separate CLI, journal, system, task, verification, and rollback modules.
 - `config`: package/app manifests and non-secret preferences.
 - `scripts`: focused, idempotent setup and verification actions.
 - `tests`: runner behavior and failure-recovery coverage, run in the uv-managed development environment.
