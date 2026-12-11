@@ -4,6 +4,7 @@ import shutil
 from pathlib import Path
 
 from . import config
+from .console import colorize, label
 from .system import app_present, known_app_paths
 from .system import cask_present, command, formula_present, refresh_path
 
@@ -60,7 +61,7 @@ def verify() -> int:
             failures.append("local kind cluster failed kubectl verification")
     if failures:
         for failure in failures:
-            print(f"FAIL: {failure}")
+            print(colorize(f"FAIL: {failure}", "red"))
         return 1
-    print("All configured CLI and package checks passed")
+    print(f"{label('SUCCESS')} All configured CLI and package checks passed")
     return 0
