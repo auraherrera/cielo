@@ -1,0 +1,13 @@
+# CLI tools. Install-only: never run `brew bundle cleanup` as part of setup.
+brew "antigen"
+brew "awscli"
+brew "gh"
+brew "kind"
+brew "kubectl"
+brew "node@24"
+cask "iterm2"
+
+# Homebrew's awscli formula currently tracks AWS CLI v2. Verify major version 2.
+# AWS CDK v2 uses npm and requires supported Node.js LTS (22.x or later).
+# node@24 is selected as an LTS major; review the CDK support page when updating.
+# Podman Desktop is installed separately using the upstream macOS installer.
