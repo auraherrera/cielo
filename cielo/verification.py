@@ -18,7 +18,7 @@ def verify() -> int:
     for name in config.CASKS:
         if not cask_present(name) and not any(path.exists() for path in known_app_paths(name)):
             failures.append(f"missing Homebrew cask: {name}")
-    for exe, args in [("aws", ["--version"]), ("node", ["--version"]), ("cdk", ["--version"]), ("kubectl", ["version", "--client"]), ("kind", ["version"]), ("podman", ["--version"])]:
+    for exe, args in [("aws", ["--version"]), ("node", ["--version"]), ("cdk", ["--version"]), ("kubectl", ["version", "--client"]), ("kind", ["version"]), ("podman", ["--version"]), ("tmux", ["--version"])]:
         path = shutil.which(exe)
         if not path:
             failures.append(f"missing executable: {exe}")
