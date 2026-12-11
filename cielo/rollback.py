@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .journal import digest, load, now, save
+from .console import colorize, label
 from .system import brew, command
 
 def rollback(journal: dict[str, Any], dry_run: bool = False) -> int:
@@ -27,14 +28,14 @@ def rollback(journal: dict[str, Any], dry_run: bool = False) -> int:
         elif key in {"managed-zshrc", "zshrc-loader"} and rec.get("changed_by_run"):
             actions.append((key, ["RESTORE", str(Path.home() / (".zshrc" if key == "zshrc-loader" else ".config/cielo/zshrc"))]))
 
-    print(f"Rollback preview for run {journal['run_id']}:")
+    print(colorize(f"Rollback preview for run {journal['run_id']}:", "bold"))
     for label, args in actions:
         print(f"  {label}: {' '.join(args)}")
     print("  Keep Homebrew dependencies; keep Podman VM and its data; AWS/CDK auth files are untouched.")
     if dry_run:
         return 0
     if input("Proceed with these rollback actions? Cluster deletion removes workloads in the setup-created cluster. [y/N] ").strip().lower() != "y":
-        print("Rollback cancelled")
+        print(f"{label('ACTION')} Rollback cancelled")
         return 1
 
     for label, args in actions:
@@ -46,7 +47,7 @@ def rollback(journal: dict[str, Any], dry_run: bool = False) -> int:
         elif args[0] == "RESTORE":
             target = Path(args[1])
             if not target.exists() or digest(target.read_bytes()) != rec.get("after_hash"):
-                print(f"Manual restore required; file changed after setup: {target}", file=sys.stderr)
+                print(colorize(f"ERROR: Manual restore required; file changed after setup: {target}", "red", sys.stderr), file=sys.stderr)
                 rec["status"] = "needs_manual_action"
                 continue
             backup = rec.get("backup")
@@ -61,5 +62,5 @@ def rollback(journal: dict[str, Any], dry_run: bool = False) -> int:
         save(journal)
     journal["status"] = "rolled_back"
     save(journal)
-    print(f"Rollback finished for run {journal['run_id']}")
+    print(f"{label('SUCCESS')} Rollback finished for run {journal['run_id']}")
     return 0
