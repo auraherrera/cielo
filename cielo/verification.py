@@ -46,6 +46,14 @@ def verify() -> int:
         failures.append("Oh My Zsh is missing")
     if not managed_zsh.is_file() or "antigen apply" not in managed_zsh.read_text(errors="replace"):
         failures.append("managed Antigen configuration is missing")
+    catppuccin_theme = Path.home() / ".config" / "cielo" / "catppuccin_mocha-zsh-syntax-highlighting.zsh"
+    if not catppuccin_theme.is_file() or "ZSH_HIGHLIGHT_STYLES" not in catppuccin_theme.read_text(errors="replace"):
+        failures.append("Catppuccin syntax-highlighting theme is missing")
+    shell_config = managed_zsh.read_text(errors="replace") if managed_zsh.is_file() else ""
+    theme_source_position = shell_config.find("catppuccin_mocha-zsh-syntax-highlighting.zsh")
+    antigen_apply_position = shell_config.find("antigen apply")
+    if theme_source_position < 0 or antigen_apply_position < 0 or theme_source_position > antigen_apply_position:
+        failures.append("Catppuccin syntax-highlighting theme must load before the Antigen plugin")
     if not user_zsh.is_file() or "cielo managed loader" not in user_zsh.read_text(errors="replace"):
         failures.append(".zshrc setup loader is missing")
     dynamic_profiles = Path.home() / "Library" / "Application Support" / "iTerm2" / "DynamicProfiles" / "cielo.json"
