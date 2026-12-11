@@ -32,6 +32,8 @@ def refresh_path() -> None:
     result = command([brew(), "--prefix", "node@24"], check=False)
     prefix = result.stdout.strip()
     additions = [str(Path.home() / ".local" / "bin")]
+    if Path("/opt/podman/bin/podman").is_file():
+        additions.insert(0, "/opt/podman/bin")
     if result.returncode == 0 and prefix:
         additions.insert(0, str(Path(prefix) / "bin"))
     os.environ["PATH"] = os.pathsep.join(additions + [os.environ.get("PATH", "")])
@@ -74,6 +76,7 @@ def known_app_paths(name: str) -> list[Path]:
     paths = {
         "iterm2": [Path("/Applications/iTerm.app"), Path("/Applications/iTerm2.app"), Path.home() / "Applications" / "iTerm.app"],
         "podman-desktop": [Path("/Applications/Podman Desktop.app"), Path.home() / "Applications" / "Podman Desktop.app"],
+        "spotify": [Path("/Applications/Spotify.app"), Path.home() / "Applications" / "Spotify.app"],
     }
     return paths.get(name, [])
 
@@ -96,10 +99,10 @@ def verify_brew_item(kind: str, name: str) -> None:
         if not version.startswith("24."):
             raise RuntimeError(f"Expected Node.js 24 LTS; found {version or 'no node executable'}")
         return
-    executable = {"awscli": "aws", "gh": "gh", "kind": "kind", "kubectl": "kubectl", "kubernetes-cli": "kubectl"}.get(name)
+    executable = {"awscli": "aws", "gh": "gh", "kind": "kind", "kubectl": "kubectl", "kubernetes-cli": "kubectl", "podman": "podman"}.get(name)
     if not executable or not shutil.which(executable):
         raise RuntimeError(f"Homebrew formula {name} did not provide its expected executable")
-    args = ["--version"] if executable in {"aws", "gh"} else (["version", "--client"] if executable == "kubectl" else ["version"])
+    args = ["--version"] if executable in {"aws", "gh", "podman"} else (["version", "--client"] if executable == "kubectl" else ["version"])
     result = command([shutil.which(executable), *args], check=False)
     output = result.stdout + result.stderr
     if result.returncode:
