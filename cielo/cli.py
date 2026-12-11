@@ -28,23 +28,25 @@ def plan() -> int:
     print("  Create and verify local kind cluster with the Podman provider")
     return 0
 
-def preflight() -> int:
-    print("Read-only preflight; no setup changes will be made.")
-    version_result = subprocess.run(["sw_vers", "-productVersion"], text=True, capture_output=True)
-    version = version_result.stdout.strip() if version_result.returncode == 0 else "unknown macOS"
-    print(f"Target: {os.uname().machine}, macOS {version}; Homebrew: {shutil.which('brew') or 'not on PATH'}")
-    if not shutil.which("brew"):
+def _report_homebrew_inventory(has_brew: bool) -> None:
+    if not has_brew:
         print("Homebrew bootstrap is required before package installation.")
-    has_brew = bool(shutil.which("brew"))
     for name in config.FORMULAE:
         print(f"  {'PRESENT' if has_brew and formula_present(name) else 'INSTALL'} Homebrew formula {name}")
     for name in config.CASKS:
-        if has_brew and cask_present(name):
-            print(f"  PRESENT Homebrew cask {name}")
-        elif any(path.exists() for path in known_app_paths(name)):
-            print(f"  PRESERVE existing {name} app; not Homebrew-managed")
-        else:
-            print(f"  INSTALL Homebrew cask {name}")
+        _report_cask(name, has_brew)
+
+
+def _report_cask(name: str, has_brew: bool) -> None:
+    if has_brew and cask_present(name):
+        print(f"  PRESENT Homebrew cask {name}")
+    elif any(path.exists() for path in known_app_paths(name)):
+        print(f"  PRESERVE existing {name} app; not Homebrew-managed")
+    else:
+        print(f"  INSTALL Homebrew cask {name}")
+
+
+def _report_user_configuration() -> None:
     omz = Path.home() / ".oh-my-zsh"
     managed = Path.home() / ".config" / "cielo" / "zshrc"
     rc = Path.home() / ".zshrc"
@@ -55,6 +57,16 @@ def preflight() -> int:
     print(f"  {'PRESENT' if shutil.which('aws') else 'INSTALL'} AWS CLI (verify v2)")
     print(f"  {'PRESENT' if shutil.which('cdk') else 'INSTALL'} AWS CDK v2 in ~/.local (requires Node LTS)")
     print("  AFTER onboarding: create local kind cluster 'cielo' with the Podman provider")
+
+
+def preflight() -> int:
+    print("Read-only preflight; no setup changes will be made.")
+    version_result = subprocess.run(["sw_vers", "-productVersion"], text=True, capture_output=True)
+    version = version_result.stdout.strip() if version_result.returncode == 0 else "unknown macOS"
+    brew_path = shutil.which("brew")
+    print(f"Target: {os.uname().machine}, macOS {version}; Homebrew: {brew_path or 'not on PATH'}")
+    _report_homebrew_inventory(bool(brew_path))
+    _report_user_configuration()
     print("No AWS or GitHub credentials will be created or copied.")
     return 0
 
