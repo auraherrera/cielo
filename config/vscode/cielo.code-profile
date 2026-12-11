@@ -1,24 +1,5 @@
 {
   "name": "Cielo Catppuccin",
   "settings": "{\"settings\":\"{\\n  \\\"workbench.colorTheme\\\": \\\"Catppuccin Mocha\\\",\\n  \\\"workbench.iconTheme\\\": \\\"catppuccin-mocha\\\",\\n  \\\"editor.semanticHighlighting.enabled\\\": true,\\n  \\\"terminal.integrated.minimumContrastRatio\\\": 1,\\n  \\\"window.titleBarStyle\\\": \\\"custom\\\"\\n}\"}",
-  "extensions": [
-    {
-      "identifier": {
-        "id": "Catppuccin.catppuccin-vsc",
-        "uuid": "69264e4d-cd3b-468a-8f2b-e69673c7d864"
-      },
-      "displayName": "Catppuccin for VSCode",
-      "preRelease": false,
-      "applicationScoped": false
-    },
-    {
-      "identifier": {
-        "id": "Catppuccin.catppuccin-vsc-icons",
-        "uuid": "625b9abd-dfac-405b-bf34-e65f46e2f22f"
-      },
-      "displayName": "Catppuccin Icons for VSCode",
-      "preRelease": false,
-      "applicationScoped": false
-    }
-  ]
+  "extensions": "[{\"identifier\":{\"id\":\"Catppuccin.catppuccin-vsc\",\"uuid\":\"69264e4d-cd3b-468a-8f2b-e69673c7d864\"},\"displayName\":\"Catppuccin for VSCode\",\"preRelease\":false,\"applicationScoped\":false},{\"identifier\":{\"id\":\"Catppuccin.catppuccin-vsc-icons\",\"uuid\":\"625b9abd-dfac-405b-bf34-e65f46e2f22f\"},\"displayName\":\"Catppuccin Icons for VSCode\",\"preRelease\":false,\"applicationScoped\":false}]"
 }
