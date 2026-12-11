@@ -86,9 +86,12 @@ def execute(journal: dict[str, Any]) -> int:
     tasks += [("formula", name) for name in config.FORMULAE]
     tasks += [("cask", name) for name in config.CASKS]
     try:
+        refresh_path()
         for kind, name in tasks:
             key = f"{kind}:{name}"
             if not ensure_brew_item(journal, kind, name):
+                journal["status"] = "waiting_manual_action"
+                save(journal)
                 return 2
         refresh_path()
         ensure_oh_my_zsh(journal)
