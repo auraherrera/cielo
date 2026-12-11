@@ -111,7 +111,11 @@ def ensure_shell_config(journal: dict[str, Any]) -> None:
     prefix = command([brew(), "--prefix"]).stdout.strip() or "/opt/homebrew"
     node_prefix = command([brew(), "--prefix", "node@24"], check=False).stdout.strip()
     node_path = f'{node_prefix}/bin:' if node_prefix else ""
-    config = f'''# Managed by cielo. Edit the project source, not this generated file.
+    theme_source = config.PROJECT_ROOT / "config" / "zsh" / "catppuccin_mocha-zsh-syntax-highlighting.zsh"
+    theme_content = "# Managed by cielo. Source: Catppuccin Mocha for zsh-syntax-highlighting.\n" + theme_source.read_text(encoding="utf-8")
+    theme_target = Path.home() / ".config" / "cielo" / "catppuccin_mocha-zsh-syntax-highlighting.zsh"
+    write_managed_file(journal, "catppuccin-zsh-highlighting", theme_target, theme_content)
+    shell_config = f'''# Managed by cielo. Edit the project source, not this generated file.
 export PATH="{node_path}/opt/podman/bin:$HOME/.local/bin:{prefix}/bin:{prefix}/sbin:$PATH"
 source "{prefix}/share/antigen/antigen.zsh"
 antigen use oh-my-zsh
@@ -122,11 +126,12 @@ antigen bundle tmux
 antigen bundle chrissicool/zsh-256color
 antigen bundle agkozak/zsh-z
 antigen bundle zsh-users/zsh-syntax-highlighting
+source "$HOME/.config/cielo/catppuccin_mocha-zsh-syntax-highlighting.zsh"
 antigen theme af-magic
 antigen apply
 '''
     rc = Path.home() / ".zshrc"
     managed = Path.home() / ".config" / "cielo" / "zshrc"
     loader = '''\n# >>> cielo managed loader >>>\n[ -f "$HOME/.config/cielo/zshrc" ] && source "$HOME/.config/cielo/zshrc"\n# <<< cielo managed loader <<<\n'''
-    write_managed_file(journal, "managed-zshrc", managed, config)
+    write_managed_file(journal, "managed-zshrc", managed, shell_config)
     append_managed_block(journal, "zshrc-loader", rc, "# >>> cielo managed loader >>>", loader)
