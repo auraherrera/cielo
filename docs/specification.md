@@ -31,6 +31,7 @@ Profile: **personal + work tools**. First setup starts after Apple ID sign-in on
 | Item | Status | Notes / verification |
 | --- | --- | --- |
 | iTerm2 | Required | Install and verify app launch; preserve an existing installation. |
+| Conductor | Required | Install the `conductor` Homebrew cask; preserve an existing app in `/Applications` or `~/Applications`. |
 | iTerm2 profiles | Required | Install the reviewed `Cielo Default` and `Cielo Floating` Dynamic Profiles from versioned JSON, keep the exported floating-window hotkey, leave working directory unset to use iTerm2's home-directory default, install the profile's Roboto Mono Powerline font, and back up/restore the Cielo-managed profile file. |
 | Tmux | Required | Install the `tmux` executable because the configured Antigen tmux plugin checks for it during Zsh startup; include it in package verification and expose Homebrew's binary directory in the managed shell PATH. |
 | Zsh syntax highlighting theme | Required | Use the Catppuccin Macchiato style from `catppuccin/zsh-syntax-highlighting`; source it before Antigen activates `zsh-syntax-highlighting`, and include the managed theme file in backup and rollback. |

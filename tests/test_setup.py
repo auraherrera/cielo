@@ -8,7 +8,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from cielo import config, journal as journal_store, rollback, runner, shell
+from cielo import config, journal as journal_store, packages, rollback, runner, shell, system
 
 
 class SetupRunnerTests(unittest.TestCase):
@@ -35,6 +35,52 @@ class SetupRunnerTests(unittest.TestCase):
         self.assertIn("node@24", config.FORMULAE)
         self.assertIn("gh", config.FORMULAE)
         self.assertIn("iterm2", config.CASKS)
+        self.assertIn("conductor", config.CASKS)
+
+    def test_conductor_app_paths_include_system_and_user_applications(self):
+        with patch.object(Path, "home", return_value=self.home):
+            self.assertEqual(system.known_app_paths("conductor"), [
+                Path("/Applications/Conductor.app"),
+                self.home / "Applications" / "Conductor.app",
+            ])
+
+    def test_existing_conductor_app_is_preserved(self):
+        run = journal_store.new_journal()
+        app = self.home / "Applications" / "Conductor.app"
+        app.mkdir(parents=True)
+        with patch("cielo.packages.cask_present", return_value=False), \
+             patch("cielo.packages.known_app_paths", return_value=[app]), \
+             patch("cielo.packages.command") as run_command:
+            self.assertTrue(packages.ensure_brew_item(run, "cask", "conductor"))
+        run_command.assert_not_called()
+        record = run["steps"]["cask:conductor"]
+        self.assertTrue(record["external_app_present"])
+        self.assertFalse(record["installed_by_run"])
+        self.assertIsNone(rollback._rollback_action("cask:conductor", record))
+
+    def test_conductor_install_is_verified_and_owned_by_run(self):
+        run = journal_store.new_journal()
+        with patch("cielo.packages.cask_present", side_effect=[False, True]), \
+             patch("cielo.packages.known_app_paths", return_value=[]), \
+             patch("cielo.packages.brew", return_value="/fake/brew"), \
+             patch("cielo.packages.command") as run_command, \
+             patch("cielo.packages.verify_brew_item") as verify:
+            self.assertTrue(packages.ensure_brew_item(run, "cask", "conductor"))
+        run_command.assert_called_once_with(["/fake/brew", "install", "--cask", "conductor"])
+        verify.assert_called_once_with("cask", "conductor")
+        record = run["steps"]["cask:conductor"]
+        self.assertTrue(record["installed_by_run"])
+        with patch("cielo.rollback.brew", return_value="/fake/brew"):
+            self.assertEqual(rollback._rollback_action("cask:conductor", record),
+                             ("cask:conductor", ["/fake/brew", "uninstall", "--cask", "conductor"]))
+
+    def test_conductor_cask_verification_checks_for_app(self):
+        app = self.home / "Applications" / "Conductor.app"
+        with patch("cielo.system.known_app_paths", return_value=[app]):
+            with self.assertRaises(RuntimeError):
+                system.verify_brew_item("cask", "conductor")
+            app.mkdir(parents=True)
+            system.verify_brew_item("cask", "conductor")
 
     def test_dedicated_config_refuses_untracked_file(self):
         run = journal_store.new_journal()

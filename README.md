@@ -6,7 +6,7 @@ Cielo is a repeatable setup project for a new personal Mac with work development
 
 ## Profile
 
-- iTerm2, Oh My Zsh, Antigen, GitHub CLI, AWS CLI v2, AWS CDK v2, Node.js LTS, `kubectl`, `kind`, and Podman Desktop.
+- Conductor, iTerm2, Oh My Zsh, Antigen, GitHub CLI, AWS CLI v2, AWS CDK v2, Node.js LTS, `kubectl`, `kind`, and Podman Desktop.
 - A local `kind` cluster backed by Podman, with `tmux` installed for the configured Antigen plugin.
 - Cielo-managed iTerm2 Dynamic Profiles for the default and floating windows.
 - GitHub SSH setup and recovery guidance for a future Mac.
@@ -32,6 +32,8 @@ uv run --locked cielo rollback RUN_ID
 ```
 
 `--locked` makes uv use the committed `uv.lock` and fail if it needs updating. `bootstrap` checks for Apple Command Line Tools and Homebrew. macOS requires you to finish the interactive Command Line Tools installer before continuing. `preflight` is read-only. `apply` records a durable run journal and stops at interactive macOS steps. `resume` rechecks machine state before continuing. `rollback` previews its actions and reverses only changes attributed to that run; it keeps Homebrew dependencies and Podman VM data.
+
+Conductor is installed with the `conductor` Homebrew cask. An existing app in `/Applications` or `~/Applications` is preserved, even if it was installed outside Homebrew.
 
 The iTerm2 profiles are stored in `config/iterm2/dynamic_profiles.json` and installed under `~/Library/Application Support/iTerm2/DynamicProfiles/`. iTerm2 loads Dynamic Profiles while it is running; select **Cielo Default** or **Cielo Floating** from its profile menu. The profiles leave working directory unset so iTerm2 uses the current Mac user's home directory. The floating window keeps its exported hotkey. Edit the project JSON to change the profiles; setup backs up an existing Cielo-owned copy, and rollback restores that backup. The Roboto Mono Powerline font used by the profiles is installed as a Homebrew cask.
 
