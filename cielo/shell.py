@@ -21,29 +21,11 @@ def write_managed_file(
     if existing == wanted:
         set_status(journal, key, "succeeded", changed_by_run=bool(rec.get("changed_by_run", False)))
         return
-    state = rec.get("status")
-    if state == "running":
-        if existing_hash == rec.get("after_hash"):
-            if existing_hash == rec.get("desired_hash"):
-                set_status(journal, key, "succeeded", changed_by_run=True)
-                return
-        elif existing_hash != rec.get("before_hash"):
-            raise RuntimeError(f"Managed file changed during setup; review before updating: {target}")
-    elif state == "succeeded":
-        if existing_hash != rec.get("after_hash"):
-            raise RuntimeError(f"Managed file changed since setup; review before updating: {target}")
-    elif existing is not None and ownership_marker not in existing:
-        raise RuntimeError(f"Refusing to overwrite existing file: {target}")
-
-    backup_path = None
-    if existing is not None and not rec.get("backup"):
-        backup_path = run_dir(journal["run_id"]) / "backups" / (key.replace("/", "_").replace(":", "_") + ".bak")
-        backup_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        backup_path.write_bytes(existing)
-        os.chmod(backup_path, 0o600)
-    elif rec.get("backup"):
-        backup_path = Path(rec["backup"])
-
+    already_written = _validate_managed_file_state(rec, existing, existing_hash, target, ownership_marker)
+    if already_written:
+        set_status(journal, key, "succeeded", changed_by_run=True)
+        return
+    backup_path = _backup_managed_file(journal, key, rec, existing)
     before_mode = stat.S_IMODE(target.stat().st_mode) if target.exists() else None
     set_status(journal, key, "running", before_hash=digest(existing) if existing is not None else None,
                before_exists=existing is not None, before_mode=before_mode, backup=str(backup_path) if backup_path else None,
@@ -56,6 +38,38 @@ def write_managed_file(
     if target.read_bytes() != wanted:
         raise RuntimeError(f"File verification failed: {target}")
     set_status(journal, key, "succeeded", after_hash=digest(wanted))
+
+
+def _validate_managed_file_state(
+    rec: dict[str, Any], existing: bytes | None, existing_hash: str | None,
+    target: Path, ownership_marker: bytes,
+) -> bool:
+    state = rec.get("status")
+    if state == "running":
+        if existing_hash == rec.get("after_hash"):
+            if existing_hash == rec.get("desired_hash"):
+                return True
+        elif existing_hash != rec.get("before_hash"):
+            raise RuntimeError(f"Managed file changed during setup; review before updating: {target}")
+    elif state == "succeeded" and existing_hash != rec.get("after_hash"):
+        raise RuntimeError(f"Managed file changed since setup; review before updating: {target}")
+    elif state not in {"running", "succeeded"} and existing is not None and ownership_marker not in existing:
+        raise RuntimeError(f"Refusing to overwrite existing file: {target}")
+    return False
+
+
+def _backup_managed_file(
+    journal: dict[str, Any], key: str, rec: dict[str, Any], existing: bytes | None,
+) -> Path | None:
+    if rec.get("backup"):
+        return Path(rec["backup"])
+    if existing is None:
+        return None
+    backup = run_dir(journal["run_id"]) / "backups" / (key.replace("/", "_").replace(":", "_") + ".bak")
+    backup.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    backup.write_bytes(existing)
+    os.chmod(backup, 0o600)
+    return backup
 
 
 def append_managed_block(journal: dict[str, Any], key: str, target: Path, marker: str, block: str) -> None:
