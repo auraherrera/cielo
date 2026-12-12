@@ -88,13 +88,7 @@ def _compensate_oh_my_zsh(journal: dict[str, Any], key: str, rec: dict[str, Any]
 
 
 def _managed_file_target(key: str) -> Path:
-    targets = {
-        "managed-zshrc": Path.home() / ".config/cielo/zshrc",
-        "zshrc-loader": Path.home() / ".zshrc",
-        "iterm2-dynamic-profiles": Path.home() / "Library" / "Application Support" / "iTerm2" / "DynamicProfiles" / "cielo.json",
-        "catppuccin-zsh-highlighting": Path.home() / ".config" / "cielo" / "catppuccin_macchiato-zsh-syntax-highlighting.zsh",
-    }
-    return targets[key]
+    return config.managed_file_targets()[key]
 
 
 def _compensate_managed_file(journal: dict[str, Any], key: str, rec: dict[str, Any]) -> None:
@@ -156,7 +150,6 @@ def execute(journal: dict[str, Any]) -> int:
     try:
         refresh_path()
         for kind, name in tasks:
-            key = f"{kind}:{name}"
             if not ensure_brew_item(journal, kind, name):
                 journal["status"] = "waiting_manual_action"
                 save(journal)

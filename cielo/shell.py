@@ -41,17 +41,19 @@ def write_managed_file(
 
 
 def _validate_managed_file_state(
-    rec: dict[str, Any], existing: bytes | None, existing_hash: str | None,
+    record: dict[str, Any], existing: bytes | None, existing_hash: str | None,
     target: Path, ownership_marker: bytes,
 ) -> bool:
-    state = rec.get("status")
+    state = record.get("status")
     if state == "running":
-        if existing_hash == rec.get("after_hash"):
-            if existing_hash == rec.get("desired_hash"):
+        matches_after_hash = existing_hash == record.get("after_hash")
+        if matches_after_hash:
+            matches_desired_hash = existing_hash == record.get("desired_hash")
+            if matches_desired_hash:
                 return True
-        elif existing_hash != rec.get("before_hash"):
+        elif existing_hash != record.get("before_hash"):
             raise RuntimeError(f"Managed file changed during setup; review before updating: {target}")
-    elif state == "succeeded" and existing_hash != rec.get("after_hash"):
+    elif state == "succeeded" and existing_hash != record.get("after_hash"):
         raise RuntimeError(f"Managed file changed since setup; review before updating: {target}")
     elif state not in {"running", "succeeded"} and existing is not None and ownership_marker not in existing:
         raise RuntimeError(f"Refusing to overwrite existing file: {target}")

@@ -17,3 +17,13 @@ STATE_ROOT = Path(os.environ.get(
         Path.home() / "Library" / "Application Support" / "cielo" / "runs",
     ),
 ))
+
+
+def managed_file_targets() -> dict[str, Path]:
+    home = Path.home()
+    return {
+        "managed-zshrc": home / ".config/cielo/zshrc",
+        "zshrc-loader": home / ".zshrc",
+        "iterm2-dynamic-profiles": home / "Library" / "Application Support" / "iTerm2" / "DynamicProfiles" / "cielo.json",
+        "catppuccin-zsh-highlighting": home / ".config" / "cielo" / "catppuccin_macchiato-zsh-syntax-highlighting.zsh",
+    }
