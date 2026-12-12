@@ -1,12 +1,14 @@
+import io
 import json
 import os
 import stat
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from cielo import config, journal as journal_store, runner, shell
+from cielo import config, journal as journal_store, rollback, runner, shell
 
 
 class SetupRunnerTests(unittest.TestCase):
@@ -89,3 +91,55 @@ class SetupRunnerTests(unittest.TestCase):
             runner.compensate_running_steps(run)
         run_command.assert_not_called()
         self.assertEqual(run["steps"]["formula:gh"]["status"], "failed")
+
+    def test_managed_file_targets_are_shared_and_resolve_home_at_call_time(self):
+        with patch.object(Path, "home", return_value=self.home):
+            targets = config.managed_file_targets()
+            for key, target in targets.items():
+                with self.subTest(key=key):
+                    self.assertTrue(target.is_relative_to(self.home))
+                    self.assertEqual(runner._managed_file_target(key), target)
+                    self.assertEqual(
+                        rollback._rollback_action(key, {"changed_by_run": True}),
+                        (key, ["RESTORE", str(target)]),
+                    )
+                    self.assertIsNone(rollback._rollback_action(key, {"changed_by_run": False}))
+
+        other_home = self.root / "other-home"
+        with patch.object(Path, "home", return_value=other_home):
+            self.assertEqual(config.managed_file_targets()["zshrc-loader"], other_home / ".zshrc")
+
+    def test_rollback_preview_lists_owned_actions_in_reverse_order(self):
+        run = journal_store.new_journal()
+        run["steps"] = {
+            "oh-my-zsh": {"installed_by_run": True},
+            "unowned": {},
+            "kind-cluster:cielo": {"created_by_run": True},
+        }
+        output = io.StringIO()
+        with patch.object(Path, "home", return_value=self.home), redirect_stdout(output):
+            self.assertEqual(rollback.rollback(run, dry_run=True), 0)
+        preview = output.getvalue()
+        self.assertLess(preview.index("kind-cluster:cielo:"), preview.index("oh-my-zsh:"))
+        self.assertNotIn("unowned:", preview)
+
+    def test_managed_file_validation_preserves_recovery_decisions(self):
+        target = self.home / "managed"
+        cases = [
+            ({"status": "running", "after_hash": "current", "desired_hash": "current"}, True),
+            ({"status": "running", "after_hash": "current", "desired_hash": "other"}, False),
+            ({"status": "running", "after_hash": "other", "before_hash": "current"}, False),
+            ({"status": "succeeded", "after_hash": "current"}, False),
+        ]
+        for record, expected in cases:
+            with self.subTest(record=record):
+                self.assertEqual(
+                    shell._validate_managed_file_state(record, b"managed", "current", target, b"managed"),
+                    expected,
+                )
+        for status in ("running", "succeeded"):
+            with self.subTest(status=status), self.assertRaises(RuntimeError):
+                shell._validate_managed_file_state(
+                    {"status": status, "after_hash": "other", "before_hash": "other"},
+                    b"managed", "current", target, b"managed",
+                )

@@ -5,13 +5,18 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from . import config
 from .journal import digest, load, managed_backup_path, now, save
 from .console import colorize, label
 from .system import brew, command
 
 def rollback(journal: dict[str, Any], dry_run: bool = False) -> int:
     steps = journal.get("steps", {})
-    actions = [action for key, rec in reversed(list(steps.items())) if (action := _rollback_action(key, rec))]
+    actions = []
+    for key, record in reversed(list(steps.items())):
+        action = _rollback_action(key, record)
+        if action:
+            actions.append(action)
 
     print(colorize(f"Rollback preview for run {journal['run_id']}:", "bold"))
     for label, args in actions:
@@ -45,12 +50,7 @@ def _rollback_action(key: str, rec: dict[str, Any]) -> tuple[str, list[str]] | N
         return key, ["REMOVE", str(Path.home() / ".oh-my-zsh")]
     if key == "kind-cluster:cielo" and rec.get("created_by_run"):
         return key, ["kind", "delete", "cluster", "--name", "cielo"]
-    file_targets = {
-        "managed-zshrc": Path.home() / ".config/cielo/zshrc",
-        "zshrc-loader": Path.home() / ".zshrc",
-        "iterm2-dynamic-profiles": Path.home() / "Library" / "Application Support" / "iTerm2" / "DynamicProfiles" / "cielo.json",
-        "catppuccin-zsh-highlighting": Path.home() / ".config" / "cielo" / "catppuccin_macchiato-zsh-syntax-highlighting.zsh",
-    }
+    file_targets = config.managed_file_targets()
     if key in file_targets and rec.get("changed_by_run"):
         return key, ["RESTORE", str(file_targets[key])]
     return None
