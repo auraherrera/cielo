@@ -33,9 +33,9 @@ def managed_backup_path(run_id: str, key: str) -> Path:
     state_root = Path(STATE_ROOT).resolve()
     run_path = state_root / run_id
     backups_path = run_path / "backups"
-    if run_path.exists() and run_path.resolve() != run_path:
+    if run_path.is_symlink() or (run_path.exists() and run_path.resolve() != run_path):
         raise RuntimeError("Cielo run directory must not be a symlink")
-    if backups_path.exists() and backups_path.resolve() != backups_path:
+    if backups_path.is_symlink() or (backups_path.exists() and backups_path.resolve() != backups_path):
         raise RuntimeError("Cielo backup directory must not be a symlink")
 
     backup = backups_path / (key.replace("/", "_").replace(":", "_") + ".bak")
