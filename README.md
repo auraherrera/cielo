@@ -1,6 +1,6 @@
 [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=auraherrera_cielo&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=auraherrera_cielo)
 
-# Cielo
+# Cielo ☁️✨
 
 Cielo is a repeatable setup project for a new personal Mac with work development tools. The first supported target is Apple Silicon macOS after Apple ID sign-in, with administrator access.
 
@@ -11,8 +11,6 @@ Cielo is a repeatable setup project for a new personal Mac with work development
 - Cielo-managed iTerm2 Dynamic Profiles for the default and floating windows.
 - GitHub SSH setup and recovery guidance for a future Mac.
 - Credentials and private keys stay outside this repository.
-
-`tiquicia` is a reference for preferences only. Cielo does not run its installer or copy its old configuration bundle. The [specification](docs/specification.md) records reference candidates separately from confirmed choices.
 
 ## Python environment
 
@@ -47,4 +45,4 @@ Read [manual steps](docs/manual-steps.md) before signing into GitHub or AWS.
 
 ## Current status
 
-The Cielo files are a first implementation draft. A preflight was completed on the target Mac. An apply attempt stopped at Homebrew's nested sandbox before installing Antigen or changing shell configuration; the run journal recorded and compensated the failed task. No Cielo packages or user configuration were installed by that run. See the [specification](docs/specification.md) for the execution, resume, rollback, testing, and remaining inventory decisions.
+The Cielo files are a first implementation draft.
