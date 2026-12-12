@@ -96,10 +96,10 @@ def _check_shell_configuration(failures: list[str]) -> None:
 
 
 def _check_catppuccin_zsh_theme(home: Path, shell_config: str, failures: list[str]) -> None:
-    theme = home / ".config" / "cielo" / "catppuccin_mocha-zsh-syntax-highlighting.zsh"
+    theme = home / ".config" / "cielo" / "catppuccin_macchiato-zsh-syntax-highlighting.zsh"
     if not theme.is_file() or "ZSH_HIGHLIGHT_STYLES" not in theme.read_text(errors="replace"):
         failures.append("Catppuccin syntax-highlighting theme is missing")
-    source_position = shell_config.find("catppuccin_mocha-zsh-syntax-highlighting.zsh")
+    source_position = shell_config.find("catppuccin_macchiato-zsh-syntax-highlighting.zsh")
     apply_position = shell_config.find("antigen apply")
     if source_position < 0 or apply_position < 0 or source_position > apply_position:
         failures.append("Catppuccin syntax-highlighting theme must load before the Antigen plugin")

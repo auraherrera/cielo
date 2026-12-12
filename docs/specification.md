@@ -33,10 +33,10 @@ Profile: **personal + work tools**. First setup starts after Apple ID sign-in on
 | iTerm2 | Required | Install and verify app launch; preserve an existing installation. |
 | iTerm2 profiles | Required | Install the reviewed `Cielo Default` and `Cielo Floating` Dynamic Profiles from versioned JSON, keep the exported floating-window hotkey, leave working directory unset to use iTerm2's home-directory default, install the profile's Roboto Mono Powerline font, and back up/restore the Cielo-managed profile file. |
 | Tmux | Required | Install the `tmux` executable because the configured Antigen tmux plugin checks for it during Zsh startup; include it in package verification and expose Homebrew's binary directory in the managed shell PATH. |
-| Zsh syntax highlighting theme | Required | Use the Catppuccin Mocha style from `catppuccin/zsh-syntax-highlighting`; source it before Antigen activates `zsh-syntax-highlighting`, and include the managed theme file in backup and rollback. |
+| Zsh syntax highlighting theme | Required | Use the Catppuccin Macchiato style from `catppuccin/zsh-syntax-highlighting`; source it before Antigen activates `zsh-syntax-highlighting`, and include the managed theme file in backup and rollback. |
 | PyCharm (free core feature set) | Required | Install the current unified PyCharm cask; JetBrains discontinued the separate Community Edition and provides its core features in unified PyCharm for free. |
 | Visual Studio Code | Required | Install the `visual-studio-code` Homebrew cask and preserve an existing app installation. |
-| VS Code Catppuccin | Required | Keep a dedicated importable VS Code profile in `config/vscode/` with Catppuccin Mocha color and icon themes, official extensions, and recommended settings; import through the Profiles editor so existing default settings remain intact. |
+| VS Code Catppuccin | Required | Keep a dedicated importable VS Code profile in `config/vscode/` with Catppuccin Macchiato color and icon themes, official extensions, and recommended settings; import through the Profiles editor so existing default settings remain intact. |
 | Oh My Zsh | Required | Install after base Zsh is available; verify shell startup. |
 | Antigen | Required | User specifically named it; verify plugin manager initializes. |
 | GitHub CLI (`gh`) | Required | Install, verify `gh --version`; login remains interactive and must not be scripted with credentials. |

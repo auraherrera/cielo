@@ -92,7 +92,7 @@ def _managed_file_target(key: str) -> Path:
         "managed-zshrc": Path.home() / ".config/cielo/zshrc",
         "zshrc-loader": Path.home() / ".zshrc",
         "iterm2-dynamic-profiles": Path.home() / "Library" / "Application Support" / "iTerm2" / "DynamicProfiles" / "cielo.json",
-        "catppuccin-zsh-highlighting": Path.home() / ".config" / "cielo" / "catppuccin_mocha-zsh-syntax-highlighting.zsh",
+        "catppuccin-zsh-highlighting": Path.home() / ".config" / "cielo" / "catppuccin_macchiato-zsh-syntax-highlighting.zsh",
     }
     return targets[key]
 

@@ -6,52 +6,52 @@
       "Tags": [],
       "Ansi 12 Color": {
         "Red Component": 0.47058823529411764,
-        "Color Space": "sRGB",
+        "Green Component": 0.6313725490196078,
         "Blue Component": 0.9647058823529412,
         "Alpha Component": 1,
-        "Green Component": 0.6313725490196078
+        "Color Space": "sRGB"
       },
       "Ansi 6 Color": {
         "Red Component": 0.5450980392156862,
-        "Color Space": "sRGB",
+        "Green Component": 0.8352941176470589,
         "Blue Component": 0.792156862745098,
         "Alpha Component": 1,
-        "Green Component": 0.8352941176470589
+        "Color Space": "sRGB"
       },
       "Draw Powerline Glyphs": true,
       "Bold Color": {
         "Red Component": 0.792156862745098,
-        "Color Space": "sRGB",
+        "Green Component": 0.8274509803921568,
         "Blue Component": 0.9607843137254902,
         "Alpha Component": 1,
-        "Green Component": 0.8274509803921568
+        "Color Space": "sRGB"
       },
       "Normal Font": "RobotoMonoForPowerline-Light 14",
       "Ansi 3 Color": {
         "Red Component": 0.9333333333333333,
-        "Color Space": "sRGB",
+        "Green Component": 0.8313725490196079,
         "Blue Component": 0.6235294117647059,
         "Alpha Component": 1,
-        "Green Component": 0.8313725490196079
+        "Color Space": "sRGB"
       },
       "Guid": "AAA3CCFB-ACF9-4343-972D-07A2D81F1F73",
       "Rows": 25,
       "Right Option Key Sends": 0,
       "Cursor Guide Color": {
         "Red Component": 0.792156862745098,
-        "Color Space": "sRGB",
+        "Green Component": 0.8274509803921568,
         "Blue Component": 0.9607843137254902,
         "Alpha Component": 0.07,
-        "Green Component": 0.8274509803921568
+        "Color Space": "sRGB"
       },
       "Non-ASCII Anti Aliased": true,
       "Use Bright Bold": true,
       "Ansi 10 Color": {
         "Red Component": 0.5490196078431373,
-        "Color Space": "sRGB",
+        "Green Component": 0.8117647058823529,
         "Blue Component": 0.4980392156862745,
         "Alpha Component": 1,
-        "Green Component": 0.8117647058823529
+        "Color Space": "sRGB"
       },
       "Ambiguous Double Width": false,
       "Jobs to Ignore": [
@@ -63,17 +63,17 @@
       "Show Status Bar": true,
       "Ansi 15 Color": {
         "Red Component": 0.7215686274509804,
-        "Color Space": "sRGB",
+        "Green Component": 0.7529411764705882,
         "Blue Component": 0.8784313725490196,
         "Alpha Component": 1,
-        "Green Component": 0.7529411764705882
+        "Color Space": "sRGB"
       },
       "Foreground Color": {
         "Red Component": 0.792156862745098,
-        "Color Space": "sRGB",
+        "Green Component": 0.8274509803921568,
         "Blue Component": 0.9607843137254902,
         "Alpha Component": 1,
-        "Green Component": 0.8274509803921568
+        "Color Space": "sRGB"
       },
       "Blinking Cursor": false,
       "Disable Window Resizing": true,
@@ -86,19 +86,19 @@
       "Screen": 0,
       "Selection Color": {
         "Red Component": 0.3568627450980392,
-        "Color Space": "sRGB",
+        "Green Component": 0.3764705882352941,
         "Blue Component": 0.47058823529411764,
         "Alpha Component": 1,
-        "Green Component": 0.3764705882352941
+        "Color Space": "sRGB"
       },
       "Columns": 130,
       "Idle Code": 0,
       "Ansi 13 Color": {
         "Red Component": 0.9490196078431372,
-        "Color Space": "sRGB",
+        "Green Component": 0.6627450980392157,
         "Blue Component": 0.8666666666666667,
         "Alpha Component": 1,
-        "Green Component": 0.6627450980392157
+        "Color Space": "sRGB"
       },
       "Custom Command": "No",
       "ASCII Anti Aliased": true,
@@ -108,25 +108,25 @@
       "Option Key Sends": 0,
       "Selected Text Color": {
         "Red Component": 0.792156862745098,
-        "Color Space": "sRGB",
+        "Green Component": 0.8274509803921568,
         "Blue Component": 0.9607843137254902,
         "Alpha Component": 1,
-        "Green Component": 0.8274509803921568
+        "Color Space": "sRGB"
       },
       "Background Color": {
         "Red Component": 0.1411764705882353,
-        "Color Space": "sRGB",
+        "Green Component": 0.15294117647058825,
         "Blue Component": 0.22745098039215686,
         "Alpha Component": 1,
-        "Green Component": 0.15294117647058825
+        "Color Space": "sRGB"
       },
       "Character Encoding": 4,
       "Ansi 11 Color": {
         "Red Component": 0.8823529411764706,
-        "Color Space": "sRGB",
+        "Green Component": 0.7764705882352941,
         "Blue Component": 0.5098039215686274,
         "Alpha Component": 1,
-        "Green Component": 0.7764705882352941
+        "Color Space": "sRGB"
       },
       "Use Italic Font": true,
       "Unlimited Scrollback": false,
@@ -256,18 +256,18 @@
       "Silence Bell": true,
       "Ansi 14 Color": {
         "Red Component": 0.38823529411764707,
-        "Color Space": "sRGB",
+        "Green Component": 0.796078431372549,
         "Blue Component": 0.7529411764705882,
         "Alpha Component": 1,
-        "Green Component": 0.796078431372549
+        "Color Space": "sRGB"
       },
       "Name": "Cielo Default",
       "Cursor Text Color": {
         "Red Component": 0.1411764705882353,
-        "Color Space": "sRGB",
+        "Green Component": 0.15294117647058825,
         "Blue Component": 0.22745098039215686,
         "Alpha Component": 1,
-        "Green Component": 0.15294117647058825
+        "Color Space": "sRGB"
       },
       "Match Background Color": {
         "Red Component": 0.9969714283943176,
@@ -280,75 +280,75 @@
       "Open Toolbelt": false,
       "Cursor Color": {
         "Red Component": 0.9568627450980393,
-        "Color Space": "sRGB",
+        "Green Component": 0.8588235294117647,
         "Blue Component": 0.8392156862745098,
         "Alpha Component": 1,
-        "Green Component": 0.8588235294117647
+        "Color Space": "sRGB"
       },
       "Transparency": 0.10058446662279742,
       "Ansi 1 Color": {
         "Red Component": 0.9294117647058824,
-        "Color Space": "sRGB",
+        "Green Component": 0.5294117647058824,
         "Blue Component": 0.5882352941176471,
         "Alpha Component": 1,
-        "Green Component": 0.5294117647058824
+        "Color Space": "sRGB"
       },
       "Horizontal Spacing": 1,
       "Ansi 2 Color": {
         "Red Component": 0.6509803921568628,
-        "Color Space": "sRGB",
+        "Green Component": 0.8549019607843137,
         "Blue Component": 0.5843137254901961,
         "Alpha Component": 1,
-        "Green Component": 0.8549019607843137
+        "Color Space": "sRGB"
       },
       "Ansi 4 Color": {
         "Red Component": 0.5411764705882353,
-        "Color Space": "sRGB",
+        "Green Component": 0.6784313725490196,
         "Blue Component": 0.9568627450980393,
         "Alpha Component": 1,
-        "Green Component": 0.6784313725490196
+        "Color Space": "sRGB"
       },
       "Ansi 5 Color": {
         "Red Component": 0.9607843137254902,
-        "Color Space": "sRGB",
+        "Green Component": 0.7411764705882353,
         "Blue Component": 0.9019607843137255,
         "Alpha Component": 1,
-        "Green Component": 0.7411764705882353
+        "Color Space": "sRGB"
       },
       "Link Color": {
         "Red Component": 0.5686274509803921,
-        "Color Space": "sRGB",
+        "Green Component": 0.8431372549019608,
         "Blue Component": 0.8901960784313725,
         "Alpha Component": 1,
-        "Green Component": 0.8431372549019608
+        "Color Space": "sRGB"
       },
       "Ansi 7 Color": {
         "Red Component": 0.6470588235294118,
-        "Color Space": "sRGB",
+        "Green Component": 0.6784313725490196,
         "Blue Component": 0.796078431372549,
         "Alpha Component": 1,
-        "Green Component": 0.6784313725490196
+        "Color Space": "sRGB"
       },
       "Ansi 8 Color": {
         "Red Component": 0.3568627450980392,
-        "Color Space": "sRGB",
+        "Green Component": 0.3764705882352941,
         "Blue Component": 0.47058823529411764,
         "Alpha Component": 1,
-        "Green Component": 0.3764705882352941
+        "Color Space": "sRGB"
       },
       "Ansi 9 Color": {
         "Red Component": 0.9254901960784314,
-        "Color Space": "sRGB",
+        "Green Component": 0.4549019607843137,
         "Blue Component": 0.5254901960784314,
         "Alpha Component": 1,
-        "Green Component": 0.4549019607843137
+        "Color Space": "sRGB"
       },
       "Ansi 0 Color": {
         "Red Component": 0.28627450980392155,
-        "Color Space": "sRGB",
+        "Green Component": 0.30196078431372547,
         "Blue Component": 0.39215686274509803,
         "Alpha Component": 1,
-        "Green Component": 0.30196078431372547
+        "Color Space": "sRGB"
       },
       "Custom Directory": "No"
     },
@@ -356,27 +356,27 @@
       "Prompt Before Closing 2": false,
       "Selected Text Color": {
         "Red Component": 0.792156862745098,
-        "Color Space": "sRGB",
+        "Green Component": 0.8274509803921568,
         "Blue Component": 0.9607843137254902,
         "Alpha Component": 1,
-        "Green Component": 0.8274509803921568
+        "Color Space": "sRGB"
       },
       "Rows": 25,
       "Ansi 11 Color": {
         "Red Component": 0.8823529411764706,
-        "Color Space": "sRGB",
+        "Green Component": 0.7764705882352941,
         "Blue Component": 0.5098039215686274,
         "Alpha Component": 1,
-        "Green Component": 0.7764705882352941
+        "Color Space": "sRGB"
       },
       "Use Italic Font": true,
       "HotKey Characters": "†",
       "Foreground Color": {
         "Red Component": 0.792156862745098,
-        "Color Space": "sRGB",
+        "Green Component": 0.8274509803921568,
         "Blue Component": 0.9607843137254902,
         "Alpha Component": 1,
-        "Green Component": 0.8274509803921568
+        "Color Space": "sRGB"
       },
       "HotKey Window Floats": true,
       "Right Option Key Sends": 0,
@@ -384,19 +384,19 @@
       "Character Encoding": 4,
       "Selection Color": {
         "Red Component": 0.3568627450980392,
-        "Color Space": "sRGB",
+        "Green Component": 0.3764705882352941,
         "Blue Component": 0.47058823529411764,
         "Alpha Component": 1,
-        "Green Component": 0.3764705882352941
+        "Color Space": "sRGB"
       },
       "Blend": 0.43999999999999995,
       "Mouse Reporting": true,
       "Ansi 4 Color": {
         "Red Component": 0.5411764705882353,
-        "Color Space": "sRGB",
+        "Green Component": 0.6784313725490196,
         "Blue Component": 0.9568627450980393,
         "Alpha Component": 1,
-        "Green Component": 0.6784313725490196
+        "Color Space": "sRGB"
       },
       "Non-ASCII Anti Aliased": true,
       "Sync Title": false,
@@ -519,36 +519,36 @@
       "Flashing Bell": false,
       "Cursor Guide Color": {
         "Red Component": 0.792156862745098,
-        "Color Space": "sRGB",
+        "Green Component": 0.8274509803921568,
         "Blue Component": 0.9607843137254902,
         "Alpha Component": 0.07,
-        "Green Component": 0.8274509803921568
+        "Color Space": "sRGB"
       },
       "BM Growl": false,
       "Ansi 3 Color": {
         "Red Component": 0.9333333333333333,
-        "Color Space": "sRGB",
+        "Green Component": 0.8313725490196079,
         "Blue Component": 0.6235294117647059,
         "Alpha Component": 1,
-        "Green Component": 0.8313725490196079
+        "Color Space": "sRGB"
       },
       "Open Password Manager Automatically": false,
       "Link Color": {
         "Red Component": 0.5686274509803921,
-        "Color Space": "sRGB",
+        "Green Component": 0.8431372549019608,
         "Blue Component": 0.8901960784313725,
         "Alpha Component": 1,
-        "Green Component": 0.8431372549019608
+        "Color Space": "sRGB"
       },
       "Use Non-ASCII Font": false,
       "Shortcut": "",
       "Background Image Location": "",
       "Bold Color": {
         "Red Component": 0.792156862745098,
-        "Color Space": "sRGB",
+        "Green Component": 0.8274509803921568,
         "Blue Component": 0.9607843137254902,
         "Alpha Component": 1,
-        "Green Component": 0.8274509803921568
+        "Color Space": "sRGB"
       },
       "Unlimited Scrollback": false,
       "Custom Command": "No",
@@ -563,36 +563,36 @@
       },
       "Ansi 14 Color": {
         "Red Component": 0.38823529411764707,
-        "Color Space": "sRGB",
+        "Green Component": 0.796078431372549,
         "Blue Component": 0.7529411764705882,
         "Alpha Component": 1,
-        "Green Component": 0.796078431372549
+        "Color Space": "sRGB"
       },
       "Ansi 2 Color": {
         "Red Component": 0.6509803921568628,
-        "Color Space": "sRGB",
+        "Green Component": 0.8549019607843137,
         "Blue Component": 0.5843137254901961,
         "Alpha Component": 1,
-        "Green Component": 0.8549019607843137
+        "Color Space": "sRGB"
       },
       "Send Code When Idle": false,
       "ASCII Anti Aliased": true,
       "Tags": [],
       "Ansi 9 Color": {
         "Red Component": 0.9254901960784314,
-        "Color Space": "sRGB",
+        "Green Component": 0.4549019607843137,
         "Blue Component": 0.5254901960784314,
         "Alpha Component": 1,
-        "Green Component": 0.4549019607843137
+        "Color Space": "sRGB"
       },
       "Use Bold Font": true,
       "Silence Bell": true,
       "Ansi 12 Color": {
         "Red Component": 0.47058823529411764,
-        "Color Space": "sRGB",
+        "Green Component": 0.6313725490196078,
         "Blue Component": 0.9647058823529412,
         "Alpha Component": 1,
-        "Green Component": 0.6313725490196078
+        "Color Space": "sRGB"
       },
       "Window Type": 2,
       "Use Bright Bold": true,
@@ -600,25 +600,25 @@
       "HotKey Modifier Activation": 0,
       "Cursor Text Color": {
         "Red Component": 0.1411764705882353,
-        "Color Space": "sRGB",
+        "Green Component": 0.15294117647058825,
         "Blue Component": 0.22745098039215686,
         "Alpha Component": 1,
-        "Green Component": 0.15294117647058825
+        "Color Space": "sRGB"
       },
       "HotKey Window Dock Click Action": 0,
       "Cursor Color": {
         "Red Component": 0.9568627450980393,
-        "Color Space": "sRGB",
+        "Green Component": 0.8588235294117647,
         "Blue Component": 0.8392156862745098,
         "Alpha Component": 1,
-        "Green Component": 0.8588235294117647
+        "Color Space": "sRGB"
       },
       "Ansi 1 Color": {
         "Red Component": 0.9294117647058824,
-        "Color Space": "sRGB",
+        "Green Component": 0.5294117647058824,
         "Blue Component": 0.5882352941176471,
         "Alpha Component": 1,
-        "Green Component": 0.5294117647058824
+        "Color Space": "sRGB"
       },
       "Name": "Cielo Floating",
       "Blinking Cursor": false,
@@ -633,17 +633,17 @@
       "Idle Code": 0,
       "Ansi 10 Color": {
         "Red Component": 0.5490196078431373,
-        "Color Space": "sRGB",
+        "Green Component": 0.8117647058823529,
         "Blue Component": 0.4980392156862745,
         "Alpha Component": 1,
-        "Green Component": 0.8117647058823529
+        "Color Space": "sRGB"
       },
       "Ansi 8 Color": {
         "Red Component": 0.3568627450980392,
-        "Color Space": "sRGB",
+        "Green Component": 0.3764705882352941,
         "Blue Component": 0.47058823529411764,
         "Alpha Component": 1,
-        "Green Component": 0.3764705882352941
+        "Color Space": "sRGB"
       },
       "Badge Color": {
         "Red Component": 0.9292940497398376,
@@ -657,20 +657,20 @@
       "Cursor Type": 0,
       "Ansi 0 Color": {
         "Red Component": 0.28627450980392155,
-        "Color Space": "sRGB",
+        "Green Component": 0.30196078431372547,
         "Blue Component": 0.39215686274509803,
         "Alpha Component": 1,
-        "Green Component": 0.30196078431372547
+        "Color Space": "sRGB"
       },
       "Blur": true,
       "Normal Font": "RobotoMonoForPowerline-Light 14",
       "Vertical Spacing": 1,
       "Ansi 7 Color": {
         "Red Component": 0.6470588235294118,
-        "Color Space": "sRGB",
+        "Green Component": 0.6784313725490196,
         "Blue Component": 0.796078431372549,
         "Alpha Component": 1,
-        "Green Component": 0.6784313725490196
+        "Color Space": "sRGB"
       },
       "Space": -1,
       "HotKey Window AutoHides": true,
@@ -683,26 +683,26 @@
       "HotKey Modifier Flags": 1572864,
       "Ansi 15 Color": {
         "Red Component": 0.7215686274509804,
-        "Color Space": "sRGB",
+        "Green Component": 0.7529411764705882,
         "Blue Component": 0.8784313725490196,
         "Alpha Component": 1,
-        "Green Component": 0.7529411764705882
+        "Color Space": "sRGB"
       },
       "Ansi 6 Color": {
         "Red Component": 0.5450980392156862,
-        "Color Space": "sRGB",
+        "Green Component": 0.8352941176470589,
         "Blue Component": 0.792156862745098,
         "Alpha Component": 1,
-        "Green Component": 0.8352941176470589
+        "Color Space": "sRGB"
       },
       "Transparency": 0.1548315602836879,
       "Initial Text": "",
       "Background Color": {
         "Red Component": 0.1411764705882353,
-        "Color Space": "sRGB",
+        "Green Component": 0.15294117647058825,
         "Blue Component": 0.22745098039215686,
         "Alpha Component": 1,
-        "Green Component": 0.15294117647058825
+        "Color Space": "sRGB"
       },
       "HotKey Activated By Modifier": false,
       "Screen": -2,
@@ -711,10 +711,10 @@
       "Non Ascii Font": "Monaco 12",
       "Ansi 13 Color": {
         "Red Component": 0.9490196078431372,
-        "Color Space": "sRGB",
+        "Green Component": 0.6627450980392157,
         "Blue Component": 0.8666666666666667,
         "Alpha Component": 1,
-        "Green Component": 0.6627450980392157
+        "Color Space": "sRGB"
       },
       "Columns": 130,
       "HotKey Alternate Shortcuts": [],
@@ -722,10 +722,10 @@
       "Custom Directory": "No",
       "Ansi 5 Color": {
         "Red Component": 0.9607843137254902,
-        "Color Space": "sRGB",
+        "Green Component": 0.7411764705882353,
         "Blue Component": 0.9019607843137255,
         "Alpha Component": 1,
-        "Green Component": 0.7411764705882353
+        "Color Space": "sRGB"
       }
     }
   ]

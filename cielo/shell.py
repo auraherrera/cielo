@@ -125,9 +125,9 @@ def ensure_shell_config(journal: dict[str, Any]) -> None:
     prefix = command([brew(), "--prefix"]).stdout.strip() or "/opt/homebrew"
     node_prefix = command([brew(), "--prefix", "node@24"], check=False).stdout.strip()
     node_path = f'{node_prefix}/bin:' if node_prefix else ""
-    theme_source = config.PROJECT_ROOT / "config" / "zsh" / "catppuccin_mocha-zsh-syntax-highlighting.zsh"
-    theme_content = "# Managed by cielo. Source: Catppuccin Mocha for zsh-syntax-highlighting.\n" + theme_source.read_text(encoding="utf-8")
-    theme_target = Path.home() / ".config" / "cielo" / "catppuccin_mocha-zsh-syntax-highlighting.zsh"
+    theme_source = config.PROJECT_ROOT / "config" / "zsh" / "catppuccin_macchiato-zsh-syntax-highlighting.zsh"
+    theme_content = "# Managed by cielo. Source: Catppuccin Macchiato for zsh-syntax-highlighting.\n" + theme_source.read_text(encoding="utf-8")
+    theme_target = Path.home() / ".config" / "cielo" / "catppuccin_macchiato-zsh-syntax-highlighting.zsh"
     write_managed_file(journal, "catppuccin-zsh-highlighting", theme_target, theme_content)
     shell_config = f'''# Managed by cielo. Edit the project source, not this generated file.
 export PATH="{node_path}/opt/podman/bin:$HOME/.local/bin:{prefix}/bin:{prefix}/sbin:$PATH"
@@ -140,7 +140,7 @@ antigen bundle tmux
 antigen bundle chrissicool/zsh-256color
 antigen bundle agkozak/zsh-z
 antigen bundle zsh-users/zsh-syntax-highlighting
-source "$HOME/.config/cielo/catppuccin_mocha-zsh-syntax-highlighting.zsh"
+source "$HOME/.config/cielo/catppuccin_macchiato-zsh-syntax-highlighting.zsh"
 antigen theme af-magic
 antigen apply
 '''

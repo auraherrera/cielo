@@ -6,14 +6,14 @@ Cielo versions the **Cielo Catppuccin** VS Code profile at `config/vscode/cielo.
 
 1. Open VS Code's Profiles editor (Manage gear → Profiles).
 2. Select **Import Profile...** from the New Profile menu.
-3. Choose `config/vscode/cielo.code-profile` from the Cielo checkout and create the profile. VS Code imports the listed Catppuccin theme and icon extensions with the Mocha color and icon themes.
+3. Choose `config/vscode/cielo.code-profile` from the Cielo checkout and create the profile. VS Code imports the listed Catppuccin theme and icon extensions with the Macchiato color and icon themes.
 4. Choose **Profiles: Switch Profile** and select **Cielo Catppuccin**, or open a new window with that profile.
 
 The profile keeps the theme settings isolated from the default profile. To remove it, use **Profiles: Delete Profile** in VS Code. Edit the checked-in profile to change these preferences.
 
 ## Catppuccin Zsh syntax highlighting
 
-Cielo uses the Catppuccin Mocha style from `catppuccin/zsh-syntax-highlighting`. It sources the style before Antigen activates `zsh-syntax-highlighting`, following the upstream ordering requirement. The vendored style and its MIT license are in `config/zsh/`.
+Cielo uses the Catppuccin Macchiato style from `catppuccin/zsh-syntax-highlighting`. It sources the style before Antigen activates `zsh-syntax-highlighting`, following the upstream ordering requirement. The vendored style and its MIT license are in `config/zsh/`.
 
 ## iTerm2 profiles
 
