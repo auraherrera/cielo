@@ -91,37 +91,65 @@ def known_app_paths(name: str) -> list[Path]:
 
 def verify_brew_item(kind: str, name: str) -> None:
     if kind == "cask":
-        if name == "font-roboto-mono-for-powerline":
-            font = Path.home() / "Library" / "Fonts" / "Roboto Mono Light for Powerline.ttf"
-            if not font.is_file():
-                raise RuntimeError("Roboto Mono Powerline font cask is installed but its Light font file was not found")
-            return
-        if not any(path.exists() for path in known_app_paths(name)):
-            raise RuntimeError(f"Homebrew cask {name} is installed but its app bundle was not found")
+        _verify_cask(name)
         return
     if name == "antigen":
-        prefix = subprocess.run([brew(), "--prefix"], text=True, capture_output=True, check=True).stdout.strip()
-        if not (Path(prefix) / "share" / "antigen" / "antigen.zsh").is_file():
-            raise RuntimeError("Antigen formula is installed but antigen.zsh is missing")
+        _verify_antigen()
         return
     if name == "node@24":
-        refresh_path()
-        node = shutil.which("node")
-        result = command([node, "--version"], check=False) if node else None
-        version = result.stdout.strip().lstrip("v") if result else ""
-        if not version.startswith("24."):
-            raise RuntimeError(f"Expected Node.js 24 LTS; found {version or 'no node executable'}")
+        _verify_node()
         return
-    executable = {"awscli": "aws", "gh": "gh", "kind": "kind", "kubectl": "kubectl", "kubernetes-cli": "kubectl", "podman": "podman", "tmux": "tmux"}.get(name)
+    executable = _formula_executable(name)
     if not executable or not shutil.which(executable):
         raise RuntimeError(f"Homebrew formula {name} did not provide its expected executable")
-    args = ["-V"] if executable == "tmux" else (["--version"] if executable in {"aws", "gh", "podman"} else (["version", "--client"] if executable == "kubectl" else ["version"]))
-    result = command([shutil.which(executable), *args], check=False)
+    result = command([shutil.which(executable), *_version_args(executable)], check=False)
     output = result.stdout + result.stderr
     if result.returncode:
         raise RuntimeError(f"Could not verify {executable}")
     if executable == "aws" and "aws-cli/2." not in output:
         raise RuntimeError("AWS CLI v2 is required")
+
+
+def _verify_cask(name: str) -> None:
+    if name == "font-roboto-mono-for-powerline":
+        font = Path.home() / "Library" / "Fonts" / "Roboto Mono Light for Powerline.ttf"
+        if not font.is_file():
+            raise RuntimeError("Roboto Mono Powerline font cask is installed but its Light font file was not found")
+        return
+    if not any(path.exists() for path in known_app_paths(name)):
+        raise RuntimeError(f"Homebrew cask {name} is installed but its app bundle was not found")
+
+
+def _verify_antigen() -> None:
+    prefix = subprocess.run([brew(), "--prefix"], text=True, capture_output=True, check=True).stdout.strip()
+    if not (Path(prefix) / "share" / "antigen" / "antigen.zsh").is_file():
+        raise RuntimeError("Antigen formula is installed but antigen.zsh is missing")
+
+
+def _verify_node() -> None:
+    refresh_path()
+    node = shutil.which("node")
+    result = command([node, "--version"], check=False) if node else None
+    version = result.stdout.strip().lstrip("v") if result else ""
+    if not version.startswith("24."):
+        raise RuntimeError(f"Expected Node.js 24 LTS; found {version or 'no node executable'}")
+
+
+def _formula_executable(name: str) -> str | None:
+    return {
+        "awscli": "aws", "gh": "gh", "kind": "kind", "kubectl": "kubectl",
+        "kubernetes-cli": "kubectl", "podman": "podman", "tmux": "tmux",
+    }.get(name)
+
+
+def _version_args(executable: str) -> list[str]:
+    if executable == "tmux":
+        return ["-V"]
+    if executable in {"aws", "gh", "podman"}:
+        return ["--version"]
+    if executable == "kubectl":
+        return ["version", "--client"]
+    return ["version"]
 
 
 def npm_package_present(package: str) -> bool:
