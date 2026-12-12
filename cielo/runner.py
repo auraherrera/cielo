@@ -10,7 +10,7 @@ from typing import Any
 from . import config
 from .containers import ensure_kind_cluster, ensure_podman
 from .console import colorize, label
-from .journal import digest, save, set_status
+from .journal import digest, managed_backup_path, save, set_status
 from .iterm import ensure_iterm_profiles
 from .packages import ensure_brew_item, ensure_cdk
 from .shell import ensure_oh_my_zsh, ensure_shell_config
@@ -108,13 +108,15 @@ def _compensate_managed_file(journal: dict[str, Any], key: str, rec: dict[str, A
     if current_hash not in owned_hashes:
         set_status(journal, key, "needs_manual_action", failure="file changed during failed setup; left untouched")
         return
-    _restore_file_backup(target, rec)
+    _restore_file_backup(journal, key, target, rec)
     set_status(journal, key, "rolled_back", changed_by_run=False, failure_compensated=True)
 
 
-def _restore_file_backup(target: Path, rec: dict[str, Any]) -> None:
+def _restore_file_backup(journal: dict[str, Any], key: str, target: Path, rec: dict[str, Any]) -> None:
     if rec.get("before_exists"):
-        backup = Path(rec["backup"])
+        backup = managed_backup_path(journal["run_id"], key)
+        if rec.get("backup") != str(backup) or not backup.is_file():
+            raise RuntimeError(f"Recorded Cielo backup is missing or invalid: {backup}")
         target.write_bytes(backup.read_bytes())
         if rec.get("before_mode") is not None:
             os.chmod(target, rec["before_mode"])

@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import time
 import uuid
 from pathlib import Path
@@ -20,6 +21,27 @@ def digest(data: bytes) -> str:
 
 def run_dir(run_id: str) -> Path:
     return STATE_ROOT / run_id
+
+
+def managed_backup_path(run_id: str, key: str) -> Path:
+    """Return the fixed backup path for a Cielo step after validating its components."""
+    if not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", run_id):
+        raise RuntimeError("Invalid run ID in Cielo journal")
+    if not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9:_-]{1,120}", key):
+        raise RuntimeError("Invalid backup key in Cielo journal")
+
+    state_root = Path(STATE_ROOT).resolve()
+    run_path = state_root / run_id
+    backups_path = run_path / "backups"
+    if run_path.exists() and run_path.resolve() != run_path:
+        raise RuntimeError("Cielo run directory must not be a symlink")
+    if backups_path.exists() and backups_path.resolve() != backups_path:
+        raise RuntimeError("Cielo backup directory must not be a symlink")
+
+    backup = backups_path / (key.replace("/", "_").replace(":", "_") + ".bak")
+    if backup.is_symlink():
+        raise RuntimeError("Cielo backup file must not be a symlink")
+    return backup
 
 
 def journal_path(run_id: str) -> Path:

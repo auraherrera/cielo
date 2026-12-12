@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from . import config
-from .journal import digest, run_dir, set_status, step_record
+from .journal import digest, managed_backup_path, set_status, step_record
 from .system import brew, command
 
 def write_managed_file(
@@ -61,20 +61,28 @@ def _validate_managed_file_state(
 def _backup_managed_file(
     journal: dict[str, Any], key: str, rec: dict[str, Any], existing: bytes | None,
 ) -> Path | None:
+    backup = managed_backup_path(journal["run_id"], key)
     if rec.get("backup"):
-        return Path(rec["backup"])
+        if rec["backup"] != str(backup) or not backup.is_file():
+            raise RuntimeError(f"Recorded Cielo backup is missing or invalid: {backup}")
+        return backup
     if existing is None:
         return None
-    backup = run_dir(journal["run_id"]) / "backups" / (key.replace("/", "_").replace(":", "_") + ".bak")
     backup.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    backup.write_bytes(existing)
+    backup = managed_backup_path(journal["run_id"], key)
+    try:
+        with backup.open("xb") as stream:
+            stream.write(existing)
+    except FileExistsError as exc:
+        raise RuntimeError(f"Unexpected existing Cielo backup: {backup}") from exc
     os.chmod(backup, 0o600)
     return backup
 
 
 def append_managed_block(journal: dict[str, Any], key: str, target: Path, marker: str, block: str) -> None:
     rec = step_record(journal, key)
-    existing = target.read_bytes() if target.exists() else b""
+    target_existed = target.exists()
+    existing = target.read_bytes() if target_existed else b""
     text = existing.decode(errors="replace")
     if marker in text:
         changed = bool(rec.get("changed_by_run")) or rec.get("status") == "running"
@@ -82,16 +90,9 @@ def append_managed_block(journal: dict[str, Any], key: str, target: Path, marker
         return
     updated = (text.rstrip() + block).encode()
     before_mode = stat.S_IMODE(target.stat().st_mode) if target.exists() else None
-    backup_path = None
-    if existing and not rec.get("backup"):
-        backup_path = run_dir(journal["run_id"]) / "backups" / (key.replace("/", "_").replace(":", "_") + ".bak")
-        backup_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        backup_path.write_bytes(existing)
-        os.chmod(backup_path, 0o600)
-    elif rec.get("backup"):
-        backup_path = Path(rec["backup"])
+    backup_path = _backup_managed_file(journal, key, rec, existing if target_existed else None)
     set_status(journal, key, "running", before_hash=digest(existing) if target.exists() else None,
-               before_exists=target.exists(), before_mode=before_mode, backup=str(backup_path) if backup_path else None,
+               before_exists=target_existed, before_mode=before_mode, backup=str(backup_path) if backup_path else None,
                desired_hash=digest(updated), changed_by_run=True)
     target.parent.mkdir(parents=True, exist_ok=True)
     temp = target.with_name(target.name + ".cielo.tmp")

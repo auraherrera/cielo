@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .journal import digest, load, now, save
+from .journal import digest, load, managed_backup_path, now, save
 from .console import colorize, label
 from .system import brew, command
 
@@ -64,7 +64,7 @@ def _apply_rollback_action(
         if target.exists():
             shutil.rmtree(target)
     elif args[0] == "RESTORE":
-        if not _restore_file_if_unchanged(args[1], rec):
+        if not _restore_file_if_unchanged(journal, key, args[1], rec):
             return
     else:
         command(args, check=False)
@@ -73,15 +73,21 @@ def _apply_rollback_action(
     save(journal)
 
 
-def _restore_file_if_unchanged(path: str, rec: dict[str, Any]) -> bool:
+def _restore_file_if_unchanged(
+    journal: dict[str, Any], key: str, path: str, rec: dict[str, Any],
+) -> bool:
     target = Path(path)
-    if not target.exists() or digest(target.read_bytes()) != rec.get("after_hash"):
+    if not target.is_file() or digest(target.read_bytes()) != rec.get("after_hash"):
         print(colorize(f"ERROR: Manual restore required; file changed after setup: {target}", "red", sys.stderr), file=sys.stderr)
         rec["status"] = "needs_manual_action"
         return False
-    backup = rec.get("backup")
-    if rec.get("before_exists") and backup and Path(backup).exists():
-        target.write_bytes(Path(backup).read_bytes())
+    if rec.get("before_exists"):
+        backup = managed_backup_path(journal["run_id"], key)
+        if rec.get("backup") != str(backup) or not backup.is_file():
+            print(colorize(f"ERROR: Manual restore required; Cielo backup is missing or invalid: {backup}", "red", sys.stderr), file=sys.stderr)
+            rec["status"] = "needs_manual_action"
+            return False
+        target.write_bytes(backup.read_bytes())
     else:
         target.unlink()
     return True
